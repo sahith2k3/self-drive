@@ -2,10 +2,14 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "kora_admin_session";
-const DEFAULT_PIN = "1234";
+const DEFAULT_USERNAME = "admin";
+const DEFAULT_PASSWORD = "kora1234";
 
-export function getAdminPin(): string {
-  return process.env.ADMIN_PIN || DEFAULT_PIN;
+export function getAdminCredentials(): { username: string; password: string } {
+  return {
+    username: process.env.ADMIN_USERNAME || DEFAULT_USERNAME,
+    password: process.env.ADMIN_PASSWORD || DEFAULT_PASSWORD,
+  };
 }
 
 function getSessionSecret(): string {

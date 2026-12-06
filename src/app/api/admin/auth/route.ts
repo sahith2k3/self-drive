@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
   createAdminSessionToken,
-  getAdminPin,
+  getAdminCredentials,
   isAdminAuthenticated,
 } from "@/lib/admin-auth";
 
@@ -12,9 +12,17 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as { pin?: string };
-  if (!body.pin || body.pin !== getAdminPin()) {
-    return NextResponse.json({ error: "Invalid Owner PIN" }, { status: 401 });
+  const body = (await req.json()) as { username?: string; password?: string };
+  const creds = getAdminCredentials();
+
+  const validUser = body.username?.trim().toLowerCase() === creds.username.toLowerCase();
+  const validPass = body.password === creds.password;
+
+  if (!validUser || !validPass) {
+    return NextResponse.json(
+      { error: "Invalid username or password. Demo login: admin / kora1234" },
+      { status: 401 }
+    );
   }
 
   const res = NextResponse.json({ authenticated: true });

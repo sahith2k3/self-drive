@@ -74,8 +74,8 @@ export function Footer() {
       <div className="border-t border-[#e7e5e0] bg-[#faf9f6] px-4 py-4 text-center text-xs text-stone-500">
         © {new Date().getFullYear()} {BRAND.name} Self-Drive Rentals • Sample Booking Codes for Demo:{" "}
         <span className="font-mono font-semibold text-stone-700">KD-2041</span>,{" "}
-        <span className="font-mono font-semibold text-stone-700">KD-2042</span> • Owner PIN:{" "}
-        <span className="font-mono font-semibold text-stone-700">1234</span>
+        <span className="font-mono font-semibold text-stone-700">KD-2042</span> • Owner Login:{" "}
+        <span className="font-mono font-semibold text-stone-700">admin / kora1234</span>
       </div>
     </footer>
   );

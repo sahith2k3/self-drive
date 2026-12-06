@@ -7,7 +7,7 @@ A showcase and booking web application tailored for a curated **10-car self-driv
 - **Exact Car Pages (`/cars/[slug]`)**: Per-vehicle 14-day live calendar, km plans (`250 km/day`, `400 km/day`, `Unlimited`), protection tiers, doorstep delivery toggle, and itemized `₹` calculator.
 - **Booking & KYC Funnel (`/book/[slug]`)**: Driving License & Govt ID upload, Razorpay/UPI demo checkout, and atomic overlap-protected reservation (`120`-min sanitization buffer).
 - **Digital Trip Pass (`/trips` & `/trips/[code]`)**: Passwordless booking status tracker (`KD-2041`, `KD-2042`, `KD-2040`).
-- **Owner Portal (`/admin`)**: PIN-locked dashboard (`1234` default) featuring a 14-day **10-Car Master Gantt Timeline**, KYC approval queue, manual WhatsApp/walk-in booking logger, maintenance blocker, and pickup/return inspection logs.
+- **Owner Portal (`/admin`)**: Login-protected dashboard (`admin` / `kora1234` default) featuring a 14-day **10-Car Master Gantt Timeline**, KYC approval queue, manual WhatsApp/walk-in booking logger, maintenance blocker, and pickup/return inspection logs.
 
 ## Local Development
 
@@ -20,6 +20,7 @@ npm run dev
 
 1. Import this repository in your Vercel dashboard (`Framework Preset: Next.js`, root `/`).
 2. Recommended Environment Variables:
-   - `ADMIN_PIN`: Owner portal passcode (defaults to `1234` if unset).
+   - `ADMIN_USERNAME`: Owner portal username (defaults to `admin` if unset).
+   - `ADMIN_PASSWORD`: Owner portal password (defaults to `kora1234` if unset).
    - `ADMIN_SESSION_SECRET`: Long random string for signing admin session cookies.
 3. **Database Note**: Out of the box, the app seeds `node:sqlite` into `/tmp/kora-drive-data` when running on Vercel (`process.env.VERCEL`), which makes the demo work immediately with zero database setup. Because `/tmp` on serverless functions is ephemeral across cold starts, connect a managed PostgreSQL database (such as Neon or Supabase) and object storage (Vercel Blob / Cloudflare R2) before accepting real production bookings.

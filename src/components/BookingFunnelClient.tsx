@@ -192,7 +192,7 @@ export function BookingFunnelClient({
     });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
       <Link
         href={`/cars/${vehicle.slug}`}
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-[#141414]"
@@ -201,21 +201,43 @@ export function BookingFunnelClient({
         Edit dates or km/protection plan
       </Link>
 
-      <div className="mt-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#141414] sm:text-3xl">
-          Complete Your Booking &amp; KYC
+      <div className="mt-3 sm:mt-4">
+        <h1 className="text-xl font-semibold tracking-tight text-[#141414] sm:text-3xl">
+          Complete Booking &amp; KYC
         </h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Your dates are locked upon submission. Owner verifies your Driving License before final
-          confirmation.
+        <p className="mt-1 text-xs text-stone-600 sm:text-sm">
+          Dates are held on submission. Owner verifies Driving License before confirmation.
         </p>
       </div>
 
-      <form onSubmit={handleSubmitBooking} className="mt-8 grid gap-8 lg:grid-cols-12">
+      {/* Mobile Top Trip Summary Pill */}
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#e7e5e0] bg-white p-3.5 lg:hidden">
+        <div className="flex items-center gap-3">
+          <img
+            src={vehicle.imageUrl}
+            alt={vehicle.makeModel}
+            className="h-12 w-16 rounded-lg bg-[#f4f2ee] object-cover"
+          />
+          <div>
+            <div className="text-sm font-semibold text-[#141414]">{vehicle.makeModel}</div>
+            <div className="text-[11px] text-stone-500">
+              {breakdown.billableDays}d • {mileageObj.label} • {protectionObj.label}
+            </div>
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-[10px] text-stone-500">Total Hold</div>
+          <div className="font-mono text-sm font-bold text-[#0f4c3a]">
+            {formatInr(breakdown.totalDueNow)}
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmitBooking} className="mt-5 grid gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8">
         {/* Left 7 Cols: Form Sections */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-5 sm:space-y-6 lg:col-span-7">
           {/* Step 1: Handover Details */}
-          <section className="rounded-3xl border border-[#e7e5e0] bg-white p-6">
+          <section className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
             <h2 className="text-base font-semibold text-[#141414]">
               1. Handover &amp; Delivery Location
             </h2>
@@ -504,8 +526,8 @@ export function BookingFunnelClient({
           </section>
         </div>
 
-        {/* Right 5 Cols: Sticky Trip Summary */}
-        <div className="lg:col-span-5">
+        {/* Right 5 Cols: Sticky Trip Summary (desktop) */}
+        <div className="hidden lg:col-span-5 lg:block">
           <div className="sticky top-24 rounded-3xl border border-[#e7e5e0] bg-white p-6">
             <div className="flex items-center gap-4 border-b border-[#e7e5e0] pb-4">
               <img
