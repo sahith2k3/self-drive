@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F4F2EE"/>
+  <ellipse cx="400" cy="368" rx="255" ry="26" fill="#DDD8CE"/>
+  <!-- Sleek Crossover SUV Body -->
+  <path d="M168 292 L195 232 C210 206 245 190 296 184 L452 178 C504 176 550 198 585 234 L636 250 C652 256 660 272 658 294 L652 320 C650 328 642 334 632 334 L168 334 C156 334 150 324 152 312 Z" fill="#F8F9FA" stroke="#D2D6DC" stroke-width="2.5"/>
+  <!-- Contrast Black Roof -->
+  <path d="M240 226 C258 198 290 184 334 182 L456 178 C494 178 525 192 548 220 L240 226 Z" fill="#1F2428"/>
+  <!-- Side Windows -->
+  <path d="M254 226 C272 204 298 194 336 192 L452 188 C482 188 508 200 528 222 Z" fill="#323A42"/>
+  <line x1="392" y1="188" x2="388" y2="226" stroke="#1F2428" stroke-width="6"/>
+  <!-- EV Full-Width Light Bar -->
+  <path d="M582 246 L648 256" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M582 246 L648 256" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- EV Blue Accent Strip -->
+  <path d="M220 318 L576 318" stroke="#0EA5E9" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Wheel Arches & Aero Wheels -->
+  <circle cx="258" cy="332" r="52" fill="#181A1D"/>
+  <circle cx="258" cy="332" r="34" fill="#2D3238" stroke="#9CA3AF" stroke-width="3"/>
+  <circle cx="258" cy="332" r="12" fill="#0EA5E9"/>
+  <circle cx="556" cy="332" r="52" fill="#181A1D"/>
+  <circle cx="556" cy="332" r="34" fill="#2D3238" stroke="#9CA3AF" stroke-width="3"/>
+  <circle cx="556" cy="332" r="12" fill="#0EA5E9"/>
+  <!-- Subtle EV Studio Tag -->
+  <rect x="330" y="96" width="140" height="30" rx="15" fill="#0F4C3A" fill-opacity="0.1"/>
+  <text x="400" y="116" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0F4C3A">TATA NEXON.EV • LONG RANGE</text>
+</svg>

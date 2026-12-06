@@ -1,0 +1,138 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  createBookingAtomic,
+  findBookingsByLookup,
+  getBookingByCode,
+  getVehicleById,
+} from "@/lib/db";
+import {
+  calculateTripPrice,
+  type MileagePlanId,
+  type PickupType,
+  type ProtectionTierId,
+} from "@/lib/pricing";
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const code = searchParams.get("code");
+  const query = searchParams.get("q");
+
+  if (code) {
+    const booking = getBookingByCode(code);
+    if (!booking) {
+      return NextResponse.json({ error: "Booking not found" }, { status: 404 });
+    }
+    return NextResponse.json({ booking });
+  }
+
+  if (query) {
+    const bookings = findBookingsByLookup(query);
+    return NextResponse.json({ bookings });
+  }
+
+  return NextResponse.json({ error: "Provide ?code= or ?q=" }, { status: 400 });
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as {
+      vehicleId?: string;
+      pickupAt?: string;
+      returnAt?: string;
+      pickupType?: PickupType;
+      deliveryAddress?: string;
+      mileagePlan?: MileagePlanId;
+      protectionTier?: ProtectionTierId;
+      childSeat?: boolean;
+      paymentMethod?: "UPI" | "Card" | "NetBanking" | "Cash/Offline";
+      notes?: string;
+      customer?: {
+        fullName?: string;
+        phone?: string;
+        email?: string;
+        licenseNumber?: string;
+        govtIdType?: "Aadhaar" | "Passport" | "Voter ID";
+        licenseImagePath?: string;
+        govtIdImagePath?: string;
+      };
+    };
+
+    if (!body.vehicleId || !body.pickupAt || !body.returnAt || !body.customer) {
+      return NextResponse.json({ error: "Missing required booking fields." }, { status: 400 });
+    }
+
+    const { fullName, phone, email, licenseNumber } = body.customer;
+    if (!fullName?.trim() || !phone?.trim() || !email?.trim() || !licenseNumber?.trim()) {
+      return NextResponse.json(
+        { error: "Full name, phone, email, and driving license number are required." },
+        { status: 400 }
+      );
+    }
+
+    const vehicle = getVehicleById(body.vehicleId);
+    if (!vehicle) {
+      return NextResponse.json({ error: "Selected vehicle not found." }, { status: 404 });
+    }
+
+    const pickupType: PickupType = body.pickupType === "delivery" ? "delivery" : "hub";
+    if (pickupType === "delivery" && !body.deliveryAddress?.trim()) {
+      return NextResponse.json(
+        { error: "Please provide a doorstep delivery address in Bengaluru." },
+        { status: 400 }
+      );
+    }
+
+    const mileagePlan: MileagePlanId = body.mileagePlan ?? "standard_250";
+    const protectionTier: ProtectionTierId = body.protectionTier ?? "standard";
+    const childSeat = Boolean(body.childSeat);
+
+    const price = calculateTripPrice({
+      baseDailyRate: vehicle.baseDailyRate,
+      weekendDailyRate: vehicle.weekendDailyRate,
+      securityDeposit: vehicle.securityDeposit,
+      pickupAt: body.pickupAt,
+      returnAt: body.returnAt,
+      mileagePlan,
+      protectionTier,
+      pickupType,
+      childSeat,
+    });
+
+    const result = createBookingAtomic({
+      vehicleId: vehicle.id,
+      pickupAt: body.pickupAt,
+      returnAt: body.returnAt,
+      pickupType,
+      deliveryAddress: body.deliveryAddress ?? "",
+      mileagePlan,
+      protectionTier,
+      childSeat,
+      rentalAmount: price.rentalTotal,
+      depositAmount: price.securityDeposit,
+      paymentMethod: body.paymentMethod ?? "UPI",
+      source: "web",
+      notes: body.notes ?? "",
+      customer: {
+        fullName,
+        phone,
+        email,
+        licenseNumber,
+        govtIdType: body.customer.govtIdType ?? "Aadhaar",
+        licenseImagePath: body.customer.licenseImagePath ?? "",
+        govtIdImagePath: body.customer.govtIdImagePath ?? "",
+      },
+      initialStatus: "pending_approval",
+    });
+
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 409 });
+    }
+
+    return NextResponse.json({ booking: result.booking, price }, { status: 201 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Invalid booking request." },
+      { status: 400 }
+    );
+  }
+}

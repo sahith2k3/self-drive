@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none">
+  <rect width="600" height="360" rx="20" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect width="600" height="58" rx="20" fill="#0F4C3A"/>
+  <text x="28" y="36" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">INDIAN UNION DRIVING LICENCE (DEMO KYC)</text>
+  <rect x="28" y="84" width="120" height="145" rx="10" fill="#E2E8F0"/>
+  <circle cx="88" cy="134" r="24" fill="#94A3B8"/>
+  <path d="M50 206 C50 180 126 180 126 206" fill="#94A3B8"/>
+  <text x="172" y="108" font-family="monospace" font-size="18" font-weight="700" fill="#0F172A">DL NO: KA03 20190045128</text>
+  <text x="172" y="142" font-family="system-ui, sans-serif" font-size="14" fill="#334155">Class of Vehicle: LMV (Motor Car)</text>
+  <text x="172" y="172" font-family="system-ui, sans-serif" font-size="14" fill="#334155">Valid Till: 2039-08-14 (Active)</text>
+  <text x="172" y="202" font-family="system-ui, sans-serif" font-size="14" fill="#334155">Issuing Authority: RTO Indiranagar, Bengaluru</text>
+  <rect x="28" y="264" width="544" height="64" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="48" y="302" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#0F4C3A">Sample Document Placeholder — Replace with real uploaded KYC photo at checkout</text>
+</svg>

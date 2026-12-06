@@ -1,0 +1,27 @@
+export const BRAND = {
+  name: "Kora Drive",
+  tagline: "10 Handpicked Cars. Zero Counter Lines. Exact Car Guaranteed.",
+  city: "Bengaluru",
+  hubAddress: "Indiranagar 100ft Road, HAL 2nd Stage, Bengaluru 560038",
+  hubHours: "7:00 AM – 10:00 PM Daily",
+  whatsappNumber: "919845012345",
+  supportEmail: "concierge@koradrive.in",
+  supportPhoneDisplay: "+91 98450 12345",
+  deliveryFeeInr: 499,
+  deliveryRadiusKm: 18,
+  defaultBufferMins: 120,
+  minDriverAge: 21,
+  minLicenseYears: 1,
+} as const;
+
+export function formatInr(amount: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Math.round(amount));
+}
+
+export function getWhatsAppLink(message: string): string {
+  return `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}

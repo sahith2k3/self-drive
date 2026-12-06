@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Search, ArrowRight } from "lucide-react";
+import { formatInr } from "@/lib/brand";
+import type { BookingWithDetails } from "@/lib/types";
+
+export function TripLookupClient() {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<BookingWithDetails[] | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSearch(e: React.FormEvent, override?: string) {
+    e.preventDefault();
+    const q = (override ?? query).trim();
+    if (!q) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/bookings?q=${encodeURIComponent(q)}`);
+      const data = (await res.json()) as { bookings?: BookingWithDetails[] };
+      setResults(data.bookings ?? []);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div>
+      <form
+        onSubmit={(e) => handleSearch(e)}
+        className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#e7e5e0] bg-white p-4 sm:flex-row"
+      >
+        <div className="flex flex-1 items-center gap-2.5 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5">
+          <Search className="h-4 w-4 text-stone-400" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Enter Booking Code (e.g. KD-2041) or Phone Number"
+            className="w-full bg-transparent text-sm outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded-xl bg-[#0f4c3a] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0a382b]"
+        >
+          {loading ? "Searching..." : "Find Trip"}
+        </button>
+      </form>
+
+      {/* Quick Demo Buttons */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+        <span>Try seeded demo bookings:</span>
+        {["KD-2041", "KD-2042", "KD-2040"].map((code) => (
+          <Link
+            key={code}
+            href={`/trips/${code}`}
+            className="rounded-full border border-[#e7e5e0] bg-white px-2.5 py-1 font-mono font-semibold text-[#0f4c3a] hover:border-[#0f4c3a]"
+          >
+            {code}
+          </Link>
+        ))}
+      </div>
+
+      {results !== null && (
+        <div className="mt-6 space-y-3">
+          {results.length === 0 ? (
+            <div className="rounded-2xl border border-[#e7e5e0] bg-white p-6 text-center text-sm text-stone-600">
+              No bookings matched &ldquo;{query}&rdquo;. Double-check your booking code or mobile
+              number.
+            </div>
+          ) : (
+            results.map((b) => (
+              <Link
+                key={b.id}
+                href={`/trips/${b.bookingCode}`}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5e0] bg-white p-5 hover:border-[#0f4c3a]"
+              >
+                <div className="flex items-center gap-4">
+                  <img
+                    src={b.vehicle.imageUrl}
+                    alt={b.vehicle.makeModel}
+                    className="h-14 w-20 rounded-xl bg-[#f4f2ee] object-cover"
+                  />
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-[#141414]">
+                        {b.bookingCode}
+                      </span>
+                      <span className="rounded-full bg-[#faf9f6] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-stone-700">
+                        {b.status.replace("_", " ")}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-sm font-medium text-[#141414]">
+                      {b.vehicle.year} {b.vehicle.makeModel}
+                    </div>
+                    <div className="text-xs text-stone-500">
+                      {b.customer.fullName} • {formatInr(b.rentalAmount)}
+                    </div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f4c3a]">
+                  View Trip Pass <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
