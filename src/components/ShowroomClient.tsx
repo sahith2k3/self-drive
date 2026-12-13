@@ -9,22 +9,30 @@ import {
   ChevronDown,
   Clock,
   MapPin,
+  Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Star,
+  Store,
   X,
 } from "lucide-react";
 import { BRAND, formatInr } from "@/lib/brand";
-import type { PriceBreakdown, PickupType } from "@/lib/pricing";
-import type { Vehicle, VehicleCategory } from "@/lib/types";
+import {
+  PRICING_PLAN_OPTIONS,
+  type PickupType,
+  type PriceBreakdown,
+  type PricingPlanType,
+} from "@/lib/pricing";
+import type { MasterData, Vehicle, VehicleCategory } from "@/lib/types";
 
 interface ShowroomClientProps {
   initialVehicles: Vehicle[];
+  masterData: MasterData;
 }
 
 const CATEGORIES: Array<{ id: "ALL" | VehicleCategory; label: string }> = [
-  { id: "ALL", label: "All (10)" },
+  { id: "ALL", label: "All" },
   { id: "SUV", label: "SUVs" },
   { id: "Sedan", label: "Sedans" },
   { id: "Hatchback", label: "Hatchbacks" },
@@ -39,7 +47,7 @@ function toLocalInputValue(date: Date): string {
   )}:00`;
 }
 
-export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
+export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientProps) {
   const defaultDates = useMemo(() => {
     const start = new Date();
     start.setDate(start.getDate() + 1);
@@ -53,11 +61,19 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
     };
   }, []);
 
+  const [selectedCity, setSelectedCity] = useState<string>("Bengaluru");
   const [category, setCategory] = useState<"ALL" | VehicleCategory>("ALL");
+  const [brandFilter, setBrandFilter] = useState<string>("ALL");
+  const [transmissionFilter, setTransmissionFilter] = useState<string>("ALL");
+  const [fuelFilter, setFuelFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pricingPlan, setPricingPlan] = useState<PricingPlanType>("daily");
+
   const [pickupInput, setPickupInput] = useState(defaultDates.pickup);
   const [returnInput, setReturnInput] = useState(defaultDates.return);
   const [pickupType, setPickupType] = useState<PickupType>("hub");
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const [datesApplied, setDatesApplied] = useState(false);
   const [loadingAvailability, setLoadingAvailability] = useState(false);
   const [dateError, setDateError] = useState("");
@@ -82,6 +98,7 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
       const qs = new URLSearchParams({
         pickupAt: pDate.toISOString(),
         returnAt: rDate.toISOString(),
+        pricingPlan,
       });
       const res = await fetch(`/api/vehicles?${qs.toString()}`);
       const data = (await res.json()) as {
@@ -107,10 +124,19 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
   }
 
   const filteredVehicles = useMemo(() => {
-    const list =
-      category === "ALL"
-        ? initialVehicles
-        : initialVehicles.filter((v) => v.category === category);
+    const q = searchQuery.trim().toLowerCase();
+    const list = initialVehicles.filter((v) => {
+      if (selectedCity !== "ALL" && v.city !== selectedCity) return false;
+      if (category !== "ALL" && v.category !== category) return false;
+      if (brandFilter !== "ALL" && v.brand !== brandFilter) return false;
+      if (transmissionFilter !== "ALL" && v.transmission !== transmissionFilter) return false;
+      if (fuelFilter !== "ALL" && v.fuelType !== fuelFilter) return false;
+      if (q) {
+        const hay = `${v.makeModel} ${v.trim} ${v.brand} ${v.licensePlate} ${v.vendorName || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
 
     if (!datesApplied) return list;
 
@@ -119,7 +145,17 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
       const bAvail = availabilityMap[b.id]?.available ? 1 : 0;
       return bAvail - aAvail;
     });
-  }, [category, initialVehicles, datesApplied, availabilityMap]);
+  }, [
+    initialVehicles,
+    selectedCity,
+    category,
+    brandFilter,
+    transmissionFilter,
+    fuelFilter,
+    searchQuery,
+    datesApplied,
+    availabilityMap,
+  ]);
 
   const availableCount = datesApplied
     ? filteredVehicles.filter((v) => availabilityMap[v.id]?.available).length
@@ -128,37 +164,39 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
   const querySuffix = datesApplied
     ? `?pickupAt=${encodeURIComponent(new Date(pickupInput).toISOString())}&returnAt=${encodeURIComponent(
         new Date(returnInput).toISOString()
-      )}&pickupType=${pickupType}`
-    : "";
+      )}&pickupType=${pickupType}&pricingPlan=${pricingPlan}`
+    : `?pricingPlan=${pricingPlan}`;
 
   const shortRangeSummary = useMemo(() => {
     const p = new Date(pickupInput);
     const r = new Date(returnInput);
     const fmt = (d: Date) =>
       d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-    return `${fmt(p)} – ${fmt(r)} • ${pickupType === "hub" ? "Hub" : "Delivery"}`;
-  }, [pickupInput, returnInput, pickupType]);
+    return `${fmt(p)} – ${fmt(r)} • ${selectedCity}`;
+  }, [pickupInput, returnInput, selectedCity]);
 
   return (
     <div>
-      {/* Editorial Hero — Compact on mobile so cars show above the fold */}
+      {/* Hero */}
       <section className="border-b border-[#e7e5e0] bg-gradient-to-b from-[#faf9f6] to-[#f4f2ee]">
-        <div className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0f4c3a]/20 bg-white px-3 py-1 text-[11px] font-medium text-[#0f4c3a] sm:text-xs">
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              10-Car Boutique Garage • {BRAND.city}
+        <div className="mx-auto max-w-7xl px-4 pb-6 pt-6 sm:px-6 sm:pb-10 sm:pt-11 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0f4c3a]/20 bg-white px-3 py-1 text-[11px] font-medium text-[#0f4c3a] sm:text-xs">
+                <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                Verified Self-Drive &amp; Vendor Fleet • {selectedCity === "ALL" ? "All Cities" : selectedCity}
+              </div>
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#141414] sm:mt-4 sm:text-4xl lg:text-5xl sm:leading-[1.08]">
+                Book verified self-drive cars by hour, day, or trip.
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600 sm:mt-3 sm:text-base">
+                Browse exact cars with RC, Insurance &amp; PUC verified, 4-photo digital trip
+                handovers, and live GPS tracking.
+              </p>
             </div>
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#141414] sm:mt-4 sm:text-5xl sm:leading-[1.08]">
-              Pick the exact car you see. Zero counters.
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600 sm:mt-4 sm:text-lg">
-              10 privately maintained cars with exact-vehicle guarantee, transparent INR pricing,
-              and 2-minute digital KYC.
-            </p>
           </div>
 
-          {/* Mobile Compact Date Pill Trigger */}
+          {/* Mobile Compact Date Trigger */}
           <div className="mt-4 md:hidden">
             <div className="flex items-center gap-2">
               <button
@@ -170,12 +208,12 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
                   <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#0f4c3a]" />
                   <div>
                     <div className="text-xs font-semibold text-[#141414]">
-                      {datesApplied ? shortRangeSummary : "Check Live Dates & Totals"}
+                      {datesApplied ? shortRangeSummary : "Dates, City & Pricing Plan"}
                     </div>
                     <div className="text-[11px] text-stone-500">
                       {datesApplied
-                        ? `${availableCount} of ${filteredVehicles.length} cars ready`
-                        : "Tap to select pickup & return"}
+                        ? `${availableCount} of ${filteredVehicles.length} ready`
+                        : "Tap to check live availability"}
                     </div>
                   </div>
                 </div>
@@ -198,17 +236,35 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
             </div>
           </div>
 
-          {/* Availability Search Form (Collapsible on mobile, always open on md+) */}
+          {/* Unified Availability & City Context Bar */}
           <form
             onSubmit={handleCheckAvailability}
             className={`${
               mobileSearchOpen ? "mt-3 block" : "hidden"
-            } rounded-2xl border border-[#e7e5e0] bg-white p-4 shadow-sm sm:p-5 md:mt-8 md:block`}
+            } rounded-2xl border border-[#e7e5e0] bg-white p-4 shadow-sm sm:p-5 md:mt-7 md:block`}
           >
-            <div className="grid gap-3.5 md:grid-cols-12 md:items-end md:gap-4">
+            <div className="grid gap-3.5 md:grid-cols-12 md:items-end md:gap-3">
+              <div className="md:col-span-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                  City
+                </label>
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm font-medium outline-none"
+                >
+                  <option value="ALL">All Cities</option>
+                  {masterData.cities.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="md:col-span-3">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Pickup Date &amp; Time
+                  Pickup
                 </label>
                 <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5">
                   <Calendar className="h-4 w-4 shrink-0 text-[#0f4c3a]" />
@@ -216,7 +272,7 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
                     type="datetime-local"
                     value={pickupInput}
                     onChange={(e) => setPickupInput(e.target.value)}
-                    className="w-full bg-transparent text-sm font-medium text-[#141414] outline-none"
+                    className="w-full bg-transparent text-xs font-medium text-[#141414] outline-none sm:text-sm"
                     required
                   />
                 </div>
@@ -224,7 +280,7 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
 
               <div className="md:col-span-3">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Return Date &amp; Time
+                  Return
                 </label>
                 <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5">
                   <Clock className="h-4 w-4 shrink-0 text-[#0f4c3a]" />
@@ -232,56 +288,43 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
                     type="datetime-local"
                     value={returnInput}
                     onChange={(e) => setReturnInput(e.target.value)}
-                    className="w-full bg-transparent text-sm font-medium text-[#141414] outline-none"
+                    className="w-full bg-transparent text-xs font-medium text-[#141414] outline-none sm:text-sm"
                     required
                   />
                 </div>
               </div>
 
-              <div className="md:col-span-3">
+              <div className="md:col-span-2">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Handover Mode
+                  Plan
                 </label>
-                <div className="mt-1.5 grid grid-cols-2 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setPickupType("hub")}
-                    className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
-                      pickupType === "hub"
-                        ? "bg-white text-[#141414] shadow-xs"
-                        : "text-stone-500 hover:text-[#141414]"
-                    }`}
-                  >
-                    Hub (Free)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPickupType("delivery")}
-                    className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors ${
-                      pickupType === "delivery"
-                        ? "bg-white text-[#141414] shadow-xs"
-                        : "text-stone-500 hover:text-[#141414]"
-                    }`}
-                  >
-                    Delivery (+₹{BRAND.deliveryFeeInr})
-                  </button>
-                </div>
+                <select
+                  value={pricingPlan}
+                  onChange={(e) => setPricingPlan(e.target.value as PricingPlanType)}
+                  className="mt-1.5 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm font-medium outline-none"
+                >
+                  {PRICING_PLAN_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <div className="flex items-center gap-2 md:col-span-3">
+              <div className="flex items-center gap-2 md:col-span-2">
                 <button
                   type="submit"
                   disabled={loadingAvailability}
-                  className="flex-1 rounded-xl bg-[#0f4c3a] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0a382b] disabled:opacity-60"
+                  className="flex-1 rounded-xl bg-[#0f4c3a] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0a382b] disabled:opacity-60"
                 >
-                  {loadingAvailability ? "Checking..." : "Check Live Dates"}
+                  {loadingAvailability ? "..." : "Check Dates"}
                 </button>
                 {datesApplied && (
                   <button
                     type="button"
                     onClick={clearDates}
                     title="Clear date filter"
-                    className="hidden rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-3 text-stone-600 hover:bg-stone-200/70 md:inline-flex"
+                    className="hidden rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-2.5 text-stone-600 md:inline-flex"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -289,190 +332,287 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
               </div>
             </div>
 
-            {dateError && (
-              <p className="mt-2.5 text-xs font-medium text-red-600">{dateError}</p>
-            )}
+            {dateError && <p className="mt-2 text-xs font-medium text-red-600">{dateError}</p>}
 
-            <div className="mt-3 hidden flex-wrap items-center justify-between gap-2 border-t border-[#e7e5e0]/80 pt-3 text-xs text-stone-500 md:flex">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[#0f4c3a]" />
-                {BRAND.hubAddress} ({BRAND.hubHours})
-              </span>
+            <div className="mt-3 hidden items-center justify-between gap-2 border-t border-[#e7e5e0]/80 pt-3 text-xs text-stone-500 md:flex">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[#0f4c3a]" />
+                  Handover:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPickupType("hub")}
+                  className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                    pickupType === "hub" ? "bg-[#0f4c3a] text-white" : "bg-[#faf9f6]"
+                  }`}
+                >
+                  Hub Pickup (Free)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPickupType("delivery")}
+                  className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                    pickupType === "delivery" ? "bg-[#0f4c3a] text-white" : "bg-[#faf9f6]"
+                  }`}
+                >
+                  Doorstep (+₹{BRAND.deliveryFeeInr})
+                </button>
+              </div>
               {datesApplied ? (
                 <span className="font-semibold text-[#0f4c3a]">
-                  Showing live availability: {availableCount} of {filteredVehicles.length} cars ready
+                  {availableCount} of {filteredVehicles.length} cars ready
                 </span>
               ) : (
-                <span>Browsing all 10 vehicles • Enter dates for exact totals</span>
+                <span>Hourly, Daily, 8h Package &amp; Outstation rates available</span>
               )}
             </div>
           </form>
         </div>
       </section>
 
-      {/* Fleet Showroom Grid */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
+      {/* Fleet Showroom & Clean Search/Filter Controls */}
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-9 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-[#141414] sm:text-2xl">
-              The 10-Car Showroom
+              Available Fleet ({filteredVehicles.length})
             </h2>
-            <p className="mt-0.5 hidden text-sm text-stone-600 sm:block">
-              Click any vehicle to inspect its real calendar, km plans, and protection tiers.
-            </p>
           </div>
 
-          {/* Single-row horizontal scroll on mobile */}
-          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setCategory(cat.id)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  category === cat.id
-                    ? "bg-[#141414] text-white"
-                    : "border border-[#e7e5e0] bg-white text-stone-600 hover:border-stone-400 hover:text-[#141414]"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <div className="flex flex-1 items-center gap-2 rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 sm:w-64 sm:flex-none">
+              <Search className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search model or plate (KA-03...)"
+                className="w-full bg-transparent text-xs outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setMoreFiltersOpen((o) => !o)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                moreFiltersOpen ||
+                brandFilter !== "ALL" ||
+                transmissionFilter !== "ALL" ||
+                fuelFilter !== "ALL"
+                  ? "border-[#0f4c3a] bg-[#0f4c3a]/8 text-[#0f4c3a]"
+                  : "border-[#e7e5e0] bg-white text-stone-700"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              Filters
+            </button>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {filteredVehicles.map((car) => {
-            const availInfo = datesApplied ? availabilityMap[car.id] : undefined;
-            const isAvailable = datesApplied
-              ? Boolean(availInfo?.available)
-              : car.status === "active";
-            const tripPrice = datesApplied ? pricingMap[car.id] : undefined;
-
-            return (
-              <Link
-                key={car.id}
-                href={`/cars/${car.slug}${querySuffix}`}
-                className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                  isAvailable ? "border-[#e7e5e0]" : "border-stone-200/80 opacity-80"
-                }`}
+        {/* Expandable Brand / Transmission / Fuel Filters */}
+        {moreFiltersOpen && (
+          <div className="mt-3 grid gap-3 rounded-2xl border border-[#e7e5e0] bg-white p-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-stone-500">Brand</label>
+              <select
+                value={brandFilter}
+                onChange={(e) => setBrandFilter(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-xs font-medium"
               >
-                {/* Studio Car Image Frame */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f4f2ee]">
-                  <img
-                    src={car.imageUrl}
-                    alt={`${car.year} ${car.makeModel} ${car.trim}`}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
+                <option value="ALL">All Brands</option>
+                {masterData.brands.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-stone-500">Transmission</label>
+              <select
+                value={transmissionFilter}
+                onChange={(e) => setTransmissionFilter(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-xs font-medium"
+              >
+                <option value="ALL">Any Transmission</option>
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-stone-500">Fuel Type</label>
+              <select
+                value={fuelFilter}
+                onChange={(e) => setFuelFilter(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-xs font-medium"
+              >
+                <option value="ALL">Any Fuel</option>
+                {masterData.fuelTypes.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
 
-                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#141414] shadow-xs">
-                    {car.category}
-                  </span>
+        {/* Single-row Category Pills */}
+        <div className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setCategory(cat.id)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                category === cat.id
+                  ? "bg-[#141414] text-white"
+                  : "border border-[#e7e5e0] bg-white text-stone-600 hover:border-stone-400 hover:text-[#141414]"
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
 
-                  <div className="absolute right-3 top-3">
-                    {datesApplied ? (
-                      isAvailable ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#0f4c3a] px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
-                          <CheckCircle2 className="h-3 w-3" />
-                          Available
+        {/* Vehicle Cards */}
+        {filteredVehicles.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-[#e7e5e0] bg-white p-8 text-center text-sm text-stone-600">
+            No cars match your current filters. Try clearing city, brand, or plate search.
+          </div>
+        ) : (
+          <div className="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {filteredVehicles.map((car) => {
+              const availInfo = datesApplied ? availabilityMap[car.id] : undefined;
+              const isAvailable = datesApplied
+                ? Boolean(availInfo?.available)
+                : car.status === "active";
+              const tripPrice = datesApplied ? pricingMap[car.id] : undefined;
+
+              return (
+                <Link
+                  key={car.id}
+                  href={`/cars/${car.slug}${querySuffix}`}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                    isAvailable ? "border-[#e7e5e0]" : "border-stone-200/80 opacity-80"
+                  }`}
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f4f2ee]">
+                    <img
+                      src={car.imageUrl}
+                      alt={`${car.year} ${car.makeModel} ${car.trim}`}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#141414] shadow-xs">
+                      {car.category}
+                    </span>
+
+                    <div className="absolute right-3 top-3">
+                      {datesApplied ? (
+                        isAvailable ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#0f4c3a] px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Available
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-rose-700 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
+                            Booked
+                          </span>
+                        )
+                      ) : car.status === "maintenance" ? (
+                        <span className="rounded-full bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white">
+                          Servicing
                         </span>
                       ) : (
-                        <span className="rounded-full bg-rose-700 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
-                          Booked
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-stone-700 shadow-xs">
+                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                          {car.rating.toFixed(1)}
                         </span>
-                      )
-                    ) : car.status === "maintenance" ? (
-                      <span className="rounded-full bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white">
-                        Servicing
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-stone-700 shadow-xs">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        {car.rating.toFixed(1)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Clean Card Body */}
-                <div className="flex flex-1 flex-col p-4 sm:p-5">
-                  <div>
-                    <h3 className="text-base font-semibold tracking-tight text-[#141414] group-hover:text-[#0f4c3a] sm:text-lg">
-                      {car.makeModel}
-                    </h3>
-                    <p className="mt-0.5 text-xs font-medium text-stone-500">
-                      {car.trim} • {car.year}
-                    </p>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Single concise spec line instead of 3 boxed pills */}
-                  <div className="mt-2.5 text-xs font-medium text-stone-600">
-                    {car.transmission} • {car.fuelType} • {car.seats} Seats
-                  </div>
-
-                  <p className="mt-2 hidden line-clamp-2 text-xs leading-relaxed text-stone-500 sm:block">
-                    {car.tagline}
-                  </p>
-
-                  {/* Conflict explanation if booked */}
-                  {datesApplied && !isAvailable && availInfo?.reason && (
-                    <p className="mt-2 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700">
-                      {availInfo.reason}
-                    </p>
-                  )}
-
-                  {/* Pricing Footer */}
-                  <div className="mt-4 flex items-center justify-between border-t border-[#e7e5e0]/80 pt-3.5 sm:mt-auto sm:pt-4">
-                    {tripPrice ? (
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-[11px] font-medium text-stone-500">
-                          {tripPrice.billableDays}d total (incl. GST)
-                        </div>
-                        <div className="font-mono text-base font-bold text-[#141414] sm:text-lg">
-                          {formatInr(tripPrice.rentalTotal)}
-                        </div>
+                        <h3 className="text-base font-semibold tracking-tight text-[#141414] group-hover:text-[#0f4c3a] sm:text-lg">
+                          {car.makeModel}
+                        </h3>
+                        <p className="mt-0.5 text-xs font-medium text-stone-500">
+                          {car.trim} • <span className="font-mono">{car.licensePlate}</span>
+                        </p>
                       </div>
-                    ) : (
-                      <div>
-                        <div className="text-[11px] font-medium text-stone-500">From</div>
-                        <div className="font-mono text-base font-bold text-[#141414] sm:text-lg">
-                          {formatInr(car.baseDailyRate)}
-                          <span className="text-xs font-normal text-stone-500">/day</span>
-                        </div>
-                      </div>
+                    </div>
+
+                    <div className="mt-2.5 text-xs font-medium text-stone-600">
+                      {car.transmission} • {car.fuelType} • {car.seats} Seats • {car.kmLimitDaily} km/d
+                    </div>
+
+                    <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-stone-500">
+                      <Store className="h-3 w-3 text-[#0f4c3a]" />
+                      <span>{car.vendorName || "Kora Flagship Garage"}</span>
+                    </div>
+
+                    {datesApplied && !isAvailable && availInfo?.reason && (
+                      <p className="mt-2 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700">
+                        {availInfo.reason}
+                      </p>
                     )}
 
-                    <span
-                      className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        isAvailable
-                          ? "bg-[#141414] text-white group-hover:bg-[#0f4c3a]"
-                          : "border border-[#e7e5e0] bg-[#faf9f6] text-stone-600"
-                      }`}
-                    >
-                      {isAvailable ? "Book →" : "Calendar"}
-                    </span>
+                    <div className="mt-4 flex items-center justify-between border-t border-[#e7e5e0]/80 pt-3.5 sm:mt-auto sm:pt-4">
+                      {tripPrice ? (
+                        <div>
+                          <div className="text-[11px] font-medium text-stone-500">
+                            {pricingPlan.replace("_", " ").toUpperCase()} ({tripPrice.billableDays}d)
+                          </div>
+                          <div className="font-mono text-base font-bold text-[#141414] sm:text-lg">
+                            {formatInr(tripPrice.rentalTotal)}
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <div className="text-[11px] font-medium text-stone-500">
+                            {formatInr(car.hourlyRate)}/hr • Day from
+                          </div>
+                          <div className="font-mono text-base font-bold text-[#141414] sm:text-lg">
+                            {formatInr(car.baseDailyRate)}
+                            <span className="text-xs font-normal text-stone-500">/day</span>
+                          </div>
+                        </div>
+                      )}
+
+                      <span
+                        className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                          isAvailable
+                            ? "bg-[#141414] text-white group-hover:bg-[#0f4c3a]"
+                            : "border border-[#e7e5e0] bg-[#faf9f6] text-stone-600"
+                        }`}
+                      >
+                        {isAvailable ? "Book →" : "Calendar"}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* 3-Step Flow & Trust Band */}
-      <section className="mx-auto mt-10 max-w-7xl px-4 sm:mt-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 sm:p-10">
+      {/* 3-Step Flow */}
+      <section className="mx-auto mt-10 max-w-7xl px-4 sm:mt-14 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 sm:p-9">
           <div className="grid gap-6 sm:gap-8 lg:grid-cols-3">
             <div>
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0f4c3a]/10 font-mono text-xs font-bold text-[#0f4c3a]">
                 01
               </span>
               <h3 className="mt-2.5 text-sm font-semibold text-[#141414] sm:text-base">
-                Choose Your Exact Vehicle
+                OTP Verify &amp; Pick Your Plan
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
-                Every listing is one specific car in our 10-car garage. Check its real calendar and
-                km plan upfront.
+                Book by Hour, Day, 8h Package, or Outstation from verified local vendors.
               </p>
             </div>
             <div>
@@ -480,11 +620,11 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
                 02
               </span>
               <h3 className="mt-2.5 text-sm font-semibold text-[#141414] sm:text-base">
-                2-Minute DL &amp; ID Upload
+                4-Photo Start &amp; Live GPS
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
-                Upload your Driving License &amp; Aadhaar/Passport right at checkout and hold your
-                dates via UPI or Card.
+                Snap 4 quick start photos (front, rear, dash KM, fuel) so vendor approves handover
+                and activates GPS tracking.
               </p>
             </div>
             <div>
@@ -492,11 +632,11 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
                 03
               </span>
               <h3 className="mt-2.5 text-sm font-semibold text-[#141414] sm:text-base">
-                Owner Verification &amp; Drive
+                Extend Anytime &amp; Instant Bill
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
-                We verify your license quickly and send your digital Trip Pass. FASTag &amp; 24/7
-                roadside cover included.
+                Extend active trips by hour/day and settle extra KM or fees with a downloadable GST
+                invoice.
               </p>
             </div>
           </div>
@@ -505,11 +645,11 @@ export function ShowroomClient({ initialVehicles }: ShowroomClientProps) {
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <ShieldCheck className="h-4 w-4 text-[#0f4c3a]" />
-                Zero-Deductible Option
+                RC, Insurance &amp; PUC Verified
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Car className="h-4 w-4 text-[#0f4c3a]" />
-                120-Min Cleaning Buffer
+                List your own car on <Link href="/vendor" className="underline">Vendor Portal</Link>
               </span>
             </div>
             <Link href="/how-it-works" className="font-semibold text-[#0f4c3a] hover:underline">

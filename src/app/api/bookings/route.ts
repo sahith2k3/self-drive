@@ -3,14 +3,17 @@ import {
   createBookingAtomic,
   findBookingsByLookup,
   getBookingByCode,
+  getPlatformSettings,
   getVehicleById,
 } from "@/lib/db";
 import {
   calculateTripPrice,
   type MileagePlanId,
   type PickupType,
+  type PricingPlanType,
   type ProtectionTierId,
 } from "@/lib/pricing";
+import type { PaymentMode } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -41,10 +44,12 @@ export async function POST(req: NextRequest) {
       returnAt?: string;
       pickupType?: PickupType;
       deliveryAddress?: string;
+      pricingPlan?: PricingPlanType;
       mileagePlan?: MileagePlanId;
       protectionTier?: ProtectionTierId;
       childSeat?: boolean;
-      paymentMethod?: "UPI" | "Card" | "NetBanking" | "Cash/Offline";
+      paymentMode?: PaymentMode;
+      paymentMethod?: "UPI" | "Card" | "NetBanking" | "COD Deposit" | "Cash/Offline";
       notes?: string;
       customer?: {
         fullName?: string;
@@ -77,25 +82,33 @@ export async function POST(req: NextRequest) {
     const pickupType: PickupType = body.pickupType === "delivery" ? "delivery" : "hub";
     if (pickupType === "delivery" && !body.deliveryAddress?.trim()) {
       return NextResponse.json(
-        { error: "Please provide a doorstep delivery address in Bengaluru." },
+        { error: "Please provide a doorstep delivery address." },
         { status: 400 }
       );
     }
 
+    const pricingPlan: PricingPlanType = body.pricingPlan ?? "daily";
     const mileagePlan: MileagePlanId = body.mileagePlan ?? "standard_250";
     const protectionTier: ProtectionTierId = body.protectionTier ?? "standard";
     const childSeat = Boolean(body.childSeat);
+    const paymentMode: PaymentMode = body.paymentMode === "cod_deposit" ? "cod_deposit" : "online";
+    const settings = getPlatformSettings();
 
     const price = calculateTripPrice({
+      hourlyRate: vehicle.hourlyRate,
       baseDailyRate: vehicle.baseDailyRate,
       weekendDailyRate: vehicle.weekendDailyRate,
+      outstationDailyRate: vehicle.outstationDailyRate,
+      package8hrRate: vehicle.package8hrRate,
       securityDeposit: vehicle.securityDeposit,
       pickupAt: body.pickupAt,
       returnAt: body.returnAt,
+      pricingPlan,
       mileagePlan,
       protectionTier,
       pickupType,
       childSeat,
+      deliveryFeeOverride: settings.defaultDeliveryFee,
     });
 
     const result = createBookingAtomic({
@@ -104,12 +117,15 @@ export async function POST(req: NextRequest) {
       returnAt: body.returnAt,
       pickupType,
       deliveryAddress: body.deliveryAddress ?? "",
+      pricingPlan,
       mileagePlan,
       protectionTier,
       childSeat,
       rentalAmount: price.rentalTotal,
       depositAmount: price.securityDeposit,
-      paymentMethod: body.paymentMethod ?? "UPI",
+      paymentMode,
+      paymentMethod:
+        paymentMode === "cod_deposit" ? "COD Deposit" : (body.paymentMethod ?? "UPI"),
       source: "web",
       notes: body.notes ?? "",
       customer: {

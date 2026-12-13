@@ -1,0 +1,979 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  BarChart3,
+  Check,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  LogOut,
+  Navigation,
+  PlusCircle,
+  RefreshCw,
+  ShieldAlert,
+  Store,
+  Upload,
+  X,
+} from "lucide-react";
+import { formatInr } from "@/lib/brand";
+import type {
+  BookingWithDetails,
+  MasterData,
+  Vehicle,
+  VehicleCategory,
+  Vendor,
+} from "@/lib/types";
+
+interface VendorOverview {
+  vendor: Vendor;
+  vehicles: Vehicle[];
+  bookings: BookingWithDetails[];
+  masterData: MasterData;
+  earnings: {
+    completedTrips: number;
+    grossEarnings: number;
+    adminCommission: number;
+    netPayable: number;
+    settledAmount: number;
+    pendingAmount: number;
+  };
+}
+
+export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }) {
+  const [authed, setAuthed] = useState(initialAuthed);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+
+  // Vendor Signup fields
+  const [regBusiness, setRegBusiness] = useState("");
+  const [regOwner, setRegOwner] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regCity, setRegCity] = useState("Bengaluru");
+  const [regBankAcct, setRegBankAcct] = useState("");
+  const [regIfsc, setRegIfsc] = useState("");
+  const [regIdPath, setRegIdPath] = useState("");
+  const [regAddrPath, setRegAddrPath] = useState("");
+  const [authErr, setAuthErr] = useState("");
+
+  const [data, setData] = useState<VendorOverview | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState<"bookings" | "cars" | "add_car" | "gps" | "earnings">("bookings");
+  const [banner, setBanner] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  // End trip verification inline state
+  const [endVerifyId, setEndVerifyId] = useState<string | null>(null);
+  const [endOdo, setEndOdo] = useState("");
+  const [damageCharge, setDamageCharge] = useState("0");
+
+  // Add Car Form
+  const [carModel, setCarModel] = useState("");
+  const [carBrand, setCarBrand] = useState("Hyundai");
+  const [carTrim, setCarTrim] = useState("SX(O) Automatic");
+  const [carYear, setCarYear] = useState("2025");
+  const [carPlate, setCarPlate] = useState("");
+  const [carCat, setCarCat] = useState<VehicleCategory>("SUV");
+  const [carFuel, setCarFuel] = useState<Vehicle["fuelType"]>("Petrol");
+  const [carDaily, setCarDaily] = useState("3200");
+  const [carHourly, setCarHourly] = useState("420");
+  const [rcPath, setRcPath] = useState("");
+  const [insPath, setInsPath] = useState("");
+  const [pucPath, setPucPath] = useState("");
+
+  const fetchOverview = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/vendor/overview");
+      if (res.status === 401) {
+        setAuthed(false);
+        return;
+      }
+      const json = (await res.json()) as VendorOverview;
+      setData(json);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!authed) return;
+    let active = true;
+    fetch("/api/vendor/overview")
+      .then(async (res) => {
+        if (res.status === 401) {
+          if (active) setAuthed(false);
+          return;
+        }
+        const json = (await res.json()) as VendorOverview;
+        if (active) setData(json);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [authed]);
+
+  async function uploadDoc(file: File | undefined, setter: (url: string) => void) {
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/uploads", { method: "POST", body: fd });
+    const json = (await res.json()) as { url?: string };
+    if (json.url) setter(json.url);
+  }
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthErr("");
+    const res = await fetch("/api/auth/vendor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "login", identifier, password }),
+    });
+    const json = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      setAuthErr(json.error || "Login failed");
+      return;
+    }
+    setAuthed(true);
+    setPassword("");
+  }
+
+  async function handleRegister(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthErr("");
+    const res = await fetch("/api/auth/vendor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "register",
+        businessName: regBusiness,
+        ownerName: regOwner,
+        phone: regPhone,
+        email: regEmail,
+        city: regCity,
+        bankAccountNumber: regBankAcct,
+        bankIfsc: regIfsc,
+        idProofPath: regIdPath,
+        addressProofPath: regAddrPath,
+      }),
+    });
+    const json = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      setAuthErr(json.error || "Registration failed");
+      return;
+    }
+    setAuthed(true);
+  }
+
+  async function handleLogout() {
+    await fetch("/api/auth/vendor", { method: "DELETE" });
+    setAuthed(false);
+    setData(null);
+  }
+
+  async function runVendorPatch(payload: Record<string, unknown>, okText: string) {
+    setBanner(null);
+    const res = await fetch("/api/vendor/overview", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      setBanner({ type: "err", text: json.error || "Action failed" });
+      return;
+    }
+    setBanner({ type: "ok", text: okText });
+    setEndVerifyId(null);
+    fetchOverview();
+  }
+
+  async function handleAddCar(e: React.FormEvent) {
+    e.preventDefault();
+    setBanner(null);
+    const res = await fetch("/api/vendor/overview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        brand: carBrand,
+        makeModel: carModel,
+        trim: carTrim,
+        year: Number(carYear),
+        licensePlate: carPlate,
+        category: carCat,
+        fuelType: carFuel,
+        baseDailyRate: Number(carDaily),
+        hourlyRate: Number(carHourly),
+        rcBookPath: rcPath,
+        insurancePath: insPath,
+        pucPath: pucPath,
+      }),
+    });
+    const json = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      setBanner({ type: "err", text: json.error || "Could not submit car" });
+      return;
+    }
+    setBanner({
+      type: "ok",
+      text: "Car submitted with RC/Insurance/PUC! Awaiting Admin approval before going live.",
+    });
+    setCarModel("");
+    setCarPlate("");
+    setTab("cars");
+    fetchOverview();
+  }
+
+  if (!authed) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-10 sm:py-14">
+        <div className="rounded-3xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-8">
+          <div className="flex items-center justify-between">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0f4c3a]/10 text-[#0f4c3a]">
+              <Store className="h-5 w-5" />
+            </div>
+            <div className="flex rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setAuthMode("login")}
+                className={`rounded-lg px-3 py-1 ${
+                  authMode === "login" ? "bg-white text-[#141414] shadow-xs" : "text-stone-500"
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode("register")}
+                className={`rounded-lg px-3 py-1 ${
+                  authMode === "register" ? "bg-white text-[#141414] shadow-xs" : "text-stone-500"
+                }`}
+              >
+                Register Partner
+              </button>
+            </div>
+          </div>
+
+          {authMode === "login" ? (
+            <>
+              <h1 className="mt-4 text-xl font-semibold text-[#141414] sm:text-2xl">
+                Vendor Partner Portal
+              </h1>
+              <p className="mt-1 text-xs text-stone-600 sm:text-sm">
+                Manage your fleet, verify start/end trip photos, track live GPS, and view payouts.
+              </p>
+
+              <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-stone-700">
+                    Email or Mobile
+                  </label>
+                  <input
+                    type="text"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="vendor@koradrive.in"
+                    className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-stone-700">Password</label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                    required
+                  />
+                </div>
+                {authErr && <p className="text-xs font-medium text-rose-600">{authErr}</p>}
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#0f4c3a] py-3 text-sm font-semibold text-white hover:bg-[#0a382b]"
+                >
+                  Sign In as Vendor
+                </button>
+              </form>
+
+              <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf9f6] p-3 text-xs text-stone-600">
+                <div className="font-mono text-[11px]">
+                  vendor@koradrive.in / vendor1234
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIdentifier("vendor@koradrive.in");
+                    setPassword("vendor1234");
+                    setAuthErr("");
+                  }}
+                  className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]"
+                >
+                  Auto-fill
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="mt-4 text-xl font-semibold text-[#141414]">
+                Vendor Onboarding &amp; KYC
+              </h1>
+              <p className="mt-1 text-xs text-stone-600">
+                Submit business details, bank account, and KYC for Admin approval.
+              </p>
+
+              <form onSubmit={handleRegister} className="mt-4 space-y-3 text-xs">
+                <input
+                  type="text"
+                  value={regBusiness}
+                  onChange={(e) => setRegBusiness(e.target.value)}
+                  placeholder="Business / Garage Name *"
+                  className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm"
+                  required
+                />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={regOwner}
+                    onChange={(e) => setRegOwner(e.target.value)}
+                    placeholder="Owner Name *"
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm"
+                    required
+                  />
+                  <input
+                    type="text"
+                    value={regCity}
+                    onChange={(e) => setRegCity(e.target.value)}
+                    placeholder="City *"
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <input
+                    type="tel"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    placeholder="Mobile *"
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm"
+                    required
+                  />
+                  <input
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder="Email *"
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={regBankAcct}
+                    onChange={(e) => setRegBankAcct(e.target.value)}
+                    placeholder="Bank Account Number"
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={regIfsc}
+                    onChange={(e) => setRegIfsc(e.target.value)}
+                    placeholder="IFSC Code"
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm uppercase"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-2.5 font-semibold">
+                    <Upload className="h-3.5 w-3.5" />
+                    {regIdPath ? "ID Saved" : "ID Proof"}
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => uploadDoc(e.target.files?.[0], setRegIdPath)}
+                    />
+                  </label>
+                  <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-2.5 font-semibold">
+                    <Upload className="h-3.5 w-3.5" />
+                    {regAddrPath ? "Address Saved" : "Address Proof"}
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => uploadDoc(e.target.files?.[0], setRegAddrPath)}
+                    />
+                  </label>
+                </div>
+                {authErr && <p className="font-medium text-rose-600">{authErr}</p>}
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#0f4c3a] py-3 text-sm font-semibold text-white"
+                >
+                  Submit Vendor Application
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-semibold tracking-tight text-[#141414] sm:text-3xl">
+              {data?.vendor.businessName || "Vendor Portal"}
+            </h1>
+            {data?.vendor && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                  data.vendor.kycStatus === "verified"
+                    ? "bg-emerald-100 text-[#0f4c3a]"
+                    : "bg-amber-100 text-amber-900"
+                }`}
+              >
+                {data.vendor.kycStatus}
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
+            {data?.vendor.ownerName} • {data?.vendor.city} • Platform Commission:{" "}
+            {data?.vendor.commissionPercent}%
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={fetchOverview}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 text-xs font-semibold text-stone-700"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:text-rose-700"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      {banner && (
+        <div
+          className={`mt-4 flex items-center justify-between rounded-2xl px-4 py-3 text-xs font-semibold ${
+            banner.type === "ok"
+              ? "border border-emerald-200 bg-emerald-50 text-[#0f4c3a]"
+              : "border border-rose-200 bg-rose-50 text-rose-800"
+          }`}
+        >
+          <span>{banner.text}</span>
+          <button type="button" onClick={() => setBanner(null)}>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Earnings KPI Strip */}
+      {data && (
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5 sm:p-5">
+            <div className="text-[11px] font-medium text-stone-500">Completed Trips</div>
+            <div className="mt-1 font-mono text-lg font-bold text-[#141414] sm:text-2xl">
+              {data.earnings.completedTrips}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5 sm:p-5">
+            <div className="text-[11px] font-medium text-stone-500">Gross Earnings</div>
+            <div className="mt-1 font-mono text-lg font-bold text-[#141414] sm:text-2xl">
+              {formatInr(data.earnings.grossEarnings)}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5 sm:p-5">
+            <div className="text-[11px] font-medium text-stone-500">Net Payable</div>
+            <div className="mt-1 font-mono text-lg font-bold text-[#0f4c3a] sm:text-2xl">
+              {formatInr(data.earnings.netPayable)}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 sm:p-5">
+            <div className="text-[11px] font-medium text-amber-800">Pending Payout</div>
+            <div className="mt-1 font-mono text-lg font-bold text-amber-950 sm:text-2xl">
+              {formatInr(data.earnings.pendingAmount)}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tabs */}
+      <div className="no-scrollbar -mx-4 mt-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {(
+          [
+            { id: "bookings", label: `Bookings & Trips (${data?.bookings.length ?? 0})` },
+            { id: "cars", label: `My Cars (${data?.vehicles.length ?? 0})` },
+            { id: "add_car", label: "+ List New Car" },
+            { id: "gps", label: "Live GPS" },
+            { id: "earnings", label: "Earnings & Reports" },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${
+              tab === t.id
+                ? "bg-[#141414] text-white"
+                : "border border-[#e7e5e0] bg-white text-stone-600"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Bookings & 4-Photo Start/End Verification */}
+      {tab === "bookings" && data && (
+        <div className="mt-4 space-y-4">
+          {data.bookings.map((b) => (
+            <div key={b.id} className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-[#141414]">
+                      {b.bookingCode}
+                    </span>
+                    <span className="rounded-full bg-[#faf9f6] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-stone-700">
+                      {b.status.replace("_", " ")}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-sm font-semibold text-[#141414]">
+                    {b.vehicle.makeModel} ({b.vehicle.licensePlate})
+                  </div>
+                  <div className="text-xs text-stone-500">
+                    Driver: {b.customer.fullName} • DL: {b.customer.licenseNumber} (
+                    {b.customer.kycStatus})
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono text-base font-bold text-[#141414]">
+                    {formatInr(b.rentalAmount)}
+                  </div>
+                  <div className="text-[11px] text-stone-500">
+                    Your share: {formatInr(b.vendorPayableAmount)}
+                  </div>
+                </div>
+              </div>
+
+              {b.startPhotos && (
+                <div className="mt-3 rounded-xl bg-emerald-50/70 px-3 py-2 text-xs text-[#0f4c3a]">
+                  ✓ 4 Start-Trip photos uploaded by renter{" "}
+                  {b.startTripApproved ? "(Trip Started)" : "(Ready for your start approval)"}
+                </div>
+              )}
+
+              {b.endPhotos && (
+                <div className="mt-2 rounded-xl bg-blue-50/70 px-3 py-2 text-xs text-blue-900">
+                  ✓ 4 End-Trip photos uploaded — verify odometer &amp; damage to complete trip.
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {b.status === "pending_approval" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runVendorPatch(
+                          { action: "approve_booking", bookingId: b.id },
+                          "Booking approved!"
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#0f4c3a] px-3.5 py-2 text-xs font-semibold text-white"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Accept Booking
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runVendorPatch(
+                          { action: "reject_booking", bookingId: b.id },
+                          "Booking rejected."
+                        )
+                      }
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700"
+                    >
+                      <ShieldAlert className="h-3.5 w-3.5" /> Reject
+                    </button>
+                  </>
+                )}
+
+                {b.status === "confirmed" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runVendorPatch(
+                        { action: "approve_start", bookingId: b.id },
+                        "Trip start approved & GPS tracking activated!"
+                      )
+                    }
+                    className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white"
+                  >
+                    Approve Trip Start (Activate GPS)
+                  </button>
+                )}
+
+                {b.status === "active" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEndVerifyId(endVerifyId === b.id ? null : b.id);
+                      setEndOdo(String((b.startOdometerKm || b.vehicle.odometerKm) + 180));
+                    }}
+                    className="rounded-xl bg-[#141414] px-3.5 py-2 text-xs font-semibold text-white"
+                  >
+                    Verify End Trip &amp; Calculate Charges
+                  </button>
+                )}
+
+                <Link
+                  href={`/trips/${b.bookingCode}`}
+                  className="rounded-xl border border-[#e7e5e0] px-3.5 py-2 text-xs font-semibold text-stone-700"
+                >
+                  View Trip Pass
+                </Link>
+              </div>
+
+              {endVerifyId === b.id && (
+                <div className="mt-3 grid gap-3 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 text-xs sm:grid-cols-3">
+                  <div>
+                    <label className="font-semibold text-stone-700">
+                      End Odometer KM (Start: {b.startOdometerKm})
+                    </label>
+                    <input
+                      type="number"
+                      value={endOdo}
+                      onChange={(e) => setEndOdo(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-stone-700">Damage Charge (₹)</label>
+                    <input
+                      type="number"
+                      value={damageCharge}
+                      onChange={(e) => setDamageCharge(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runVendorPatch(
+                          {
+                            action: "complete_end",
+                            bookingId: b.id,
+                            endOdometerKm: Number(endOdo),
+                            damageCharge: Number(damageCharge),
+                          },
+                          "Trip completed & extra KM/late fees billed!"
+                        )
+                      }
+                      className="w-full rounded-xl bg-[#0f4c3a] px-4 py-2 font-semibold text-white"
+                    >
+                      Complete &amp; Bill
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* My Cars */}
+      {tab === "cars" && data && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {data.vehicles.map((v) => (
+            <div key={v.id} className="rounded-3xl border border-[#e7e5e0] bg-white p-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src={v.imageUrl}
+                  alt={v.makeModel}
+                  className="h-16 w-24 rounded-xl bg-[#f4f2ee] object-cover"
+                />
+                <div>
+                  <div className="text-sm font-semibold text-[#141414]">{v.makeModel}</div>
+                  <div className="font-mono text-xs text-stone-500">{v.licensePlate}</div>
+                  <span
+                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                      v.approvalStatus === "approved"
+                        ? "bg-emerald-100 text-[#0f4c3a]"
+                        : "bg-amber-100 text-amber-900"
+                    }`}
+                  >
+                    Admin: {v.approvalStatus}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-[#e7e5e0] pt-3 text-xs">
+                <span className="font-mono font-semibold">
+                  {formatInr(v.hourlyRate)}/h • {formatInr(v.baseDailyRate)}/d
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    runVendorPatch(
+                      { action: "toggle_car", vehicleId: v.id },
+                      "Vehicle availability toggled."
+                    )
+                  }
+                  className="rounded-lg border border-[#e7e5e0] px-2.5 py-1 font-semibold"
+                >
+                  {v.status === "active" ? "Deactivate" : "Activate"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* List New Car with RC, Insurance, PUC */}
+      {tab === "add_car" && data && (
+        <form
+          onSubmit={handleAddCar}
+          className="mt-4 max-w-2xl rounded-3xl border border-[#e7e5e0] bg-white p-5 sm:p-6"
+        >
+          <div className="flex items-center gap-2">
+            <PlusCircle className="h-4 w-4 text-[#0f4c3a]" />
+            <h2 className="text-base font-semibold text-[#141414]">
+              List New Car (Admin Approval Required)
+            </h2>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <input
+              type="text"
+              value={carBrand}
+              onChange={(e) => setCarBrand(e.target.value)}
+              placeholder="Brand (e.g. Hyundai)"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="text"
+              value={carModel}
+              onChange={(e) => setCarModel(e.target.value)}
+              placeholder="Model (e.g. Hyundai Verna)"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="text"
+              value={carTrim}
+              onChange={(e) => setCarTrim(e.target.value)}
+              placeholder="Trim (e.g. SX Turbo DCT)"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              value={carPlate}
+              onChange={(e) => setCarPlate(e.target.value)}
+              placeholder="Registration No. (KA-03-XX-9999) *"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 font-mono text-sm uppercase"
+              required
+            />
+            <select
+              value={carCat}
+              onChange={(e) => setCarCat(e.target.value as VehicleCategory)}
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            >
+              {data.masterData.categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <select
+              value={carFuel}
+              onChange={(e) => setCarFuel(e.target.value as Vehicle["fuelType"])}
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            >
+              {data.masterData.fuelTypes.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              value={carDaily}
+              onChange={(e) => setCarDaily(e.target.value)}
+              placeholder="Daily Rate ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="number"
+              value={carHourly}
+              onChange={(e) => setCarHourly(e.target.value)}
+              placeholder="Hourly Rate ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="number"
+              value={carYear}
+              onChange={(e) => setCarYear(e.target.value)}
+              placeholder="Year"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
+            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+              <FileCheck2 className="h-4 w-4 text-[#0f4c3a]" />
+              <span className="mt-1 font-semibold">{rcPath ? "RC OK" : "RC Book"}</span>
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) => uploadDoc(e.target.files?.[0], setRcPath)}
+              />
+            </label>
+            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+              <FileCheck2 className="h-4 w-4 text-[#0f4c3a]" />
+              <span className="mt-1 font-semibold">{insPath ? "Ins OK" : "Insurance"}</span>
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) => uploadDoc(e.target.files?.[0], setInsPath)}
+              />
+            </label>
+            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+              <FileCheck2 className="h-4 w-4 text-[#0f4c3a]" />
+              <span className="mt-1 font-semibold">{pucPath ? "PUC OK" : "PUC"}</span>
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) => uploadDoc(e.target.files?.[0], setPucPath)}
+              />
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            className="mt-5 rounded-xl bg-[#0f4c3a] px-5 py-3 text-sm font-semibold text-white"
+          >
+            Submit Car for Admin Approval
+          </button>
+        </form>
+      )}
+
+      {/* GPS Tracking */}
+      {tab === "gps" && data && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {data.vehicles.map((v) => {
+            const activeTrip = data.bookings.find(
+              (b) => b.vehicleId === v.id && b.status === "active"
+            );
+            return (
+              <div key={v.id} className="rounded-2xl border border-[#e7e5e0] bg-white p-4 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-[#141414]">{v.makeModel}</span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      activeTrip
+                        ? "bg-blue-100 text-blue-800"
+                        : "bg-stone-100 text-stone-600"
+                    }`}
+                  >
+                    <Navigation className="h-2.5 w-2.5" />
+                    {activeTrip ? "On Trip" : "At Hub"}
+                  </span>
+                </div>
+                <div className="mt-1 font-mono text-stone-500">{v.licensePlate}</div>
+                <div className="mt-3 rounded-xl bg-[#faf9f6] p-2.5 font-mono text-[11px] text-stone-700">
+                  Lat/Lng: {(activeTrip?.gpsLat ?? v.gpsLat).toFixed(4)},{" "}
+                  {(activeTrip?.gpsLng ?? v.gpsLng).toFixed(4)}
+                  <div>Odometer: {v.odometerKm} km</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Earnings & Reports */}
+      {tab === "earnings" && data && (
+        <div className="mt-4 rounded-3xl border border-[#e7e5e0] bg-white p-5">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-[#0f4c3a]" />
+            <h2 className="text-base font-semibold text-[#141414]">
+              Vendor Settlement &amp; Car Usage Report
+            </h2>
+          </div>
+
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#e7e5e0] text-stone-500">
+                  <th className="py-2 font-semibold">Booking</th>
+                  <th className="py-2 font-semibold">Car</th>
+                  <th className="py-2 font-semibold">Gross</th>
+                  <th className="py-2 font-semibold">Admin Comm.</th>
+                  <th className="py-2 font-semibold">Your Payable</th>
+                  <th className="py-2 font-semibold">Settlement</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e7e5e0]">
+                {data.bookings
+                  .filter((b) => b.status === "completed")
+                  .map((b) => (
+                    <tr key={b.id}>
+                      <td className="py-3 font-mono font-semibold">{b.bookingCode}</td>
+                      <td className="py-3">{b.vehicle.makeModel}</td>
+                      <td className="py-3 font-mono">{formatInr(b.rentalAmount + b.extraKmCharge)}</td>
+                      <td className="py-3 font-mono text-stone-500">
+                        −{formatInr(b.adminCommissionAmount)} ({b.commissionPercent}%)
+                      </td>
+                      <td className="py-3 font-mono font-bold text-[#0f4c3a]">
+                        {formatInr(b.vendorPayableAmount)}
+                      </td>
+                      <td className="py-3">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                            b.settlementStatus === "settled"
+                              ? "bg-emerald-100 text-[#0f4c3a]"
+                              : "bg-amber-100 text-amber-900"
+                          }`}
+                        >
+                          {b.settlementStatus === "settled" ? (
+                            <span className="inline-flex items-center gap-1">
+                              <CheckCircle2 className="h-3 w-3" /> Paid
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3 w-3" /> Pending
+                            </span>
+                          )}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

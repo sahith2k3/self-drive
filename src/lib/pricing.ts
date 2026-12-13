@@ -3,6 +3,7 @@ import { BRAND } from "./brand";
 export type MileagePlanId = "standard_250" | "extended_400" | "unlimited";
 export type ProtectionTierId = "standard" | "peace_of_mind" | "zero_deductible";
 export type PickupType = "hub" | "delivery";
+export type PricingPlanType = "hourly" | "daily" | "outstation" | "package_8hr";
 
 export interface MileagePlan {
   id: MileagePlanId;
@@ -21,6 +22,17 @@ export interface ProtectionTier {
   summary: string;
   highlights: string[];
 }
+
+export const PRICING_PLAN_OPTIONS: Array<{
+  id: PricingPlanType;
+  label: string;
+  subtitle: string;
+}> = [
+  { id: "daily", label: "Daily", subtitle: "Flexible 24h blocks + multi-day off" },
+  { id: "hourly", label: "Hourly", subtitle: "Short city errands (min 4 hrs)" },
+  { id: "package_8hr", label: "8h / 80km Pack", subtitle: "Fixed 8-hour city bundle" },
+  { id: "outstation", label: "Outstation", subtitle: "Interstate permit + 300 km/d" },
+];
 
 export const MILEAGE_PLANS: MileagePlan[] = [
   {
@@ -79,15 +91,20 @@ export const PROTECTION_TIERS: ProtectionTier[] = [
 export const CHILD_SEAT_PER_DAY_INR = 250;
 
 export interface PriceInput {
+  hourlyRate?: number;
   baseDailyRate: number;
   weekendDailyRate: number;
+  outstationDailyRate?: number;
+  package8hrRate?: number;
   securityDeposit: number;
   pickupAt: string;
   returnAt: string;
+  pricingPlan?: PricingPlanType;
   mileagePlan: MileagePlanId;
   protectionTier: ProtectionTierId;
   pickupType: PickupType;
   childSeat: boolean;
+  deliveryFeeOverride?: number;
 }
 
 export interface PriceBreakdown {
@@ -110,7 +127,7 @@ export interface PriceBreakdown {
 }
 
 function isWeekendDay(date: Date): boolean {
-  const day = date.getDay(); // 0=Sun, 5=Fri, 6=Sat
+  const day = date.getDay();
   return day === 0 || day === 5 || day === 6;
 }
 
@@ -118,31 +135,40 @@ export function calculateTripPrice(input: PriceInput): PriceBreakdown {
   const start = new Date(input.pickupAt);
   const end = new Date(input.returnAt);
   const diffMs = Math.max(0, end.getTime() - start.getTime());
-  const totalHours = Math.max(24, Math.ceil(diffMs / (1000 * 60 * 60)));
+  const rawHours = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60)));
+  const plan: PricingPlanType = input.pricingPlan ?? "daily";
 
-  // 30-minute grace already handled at UI/hour level; each 24h block = 1 day (minimum 1 day)
   const billableDays = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-
   let weekdayDays = 0;
   let weekendDays = 0;
   let rawBaseRental = 0;
-
-  for (let i = 0; i < billableDays; i++) {
-    const dayDate = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
-    if (isWeekendDay(dayDate)) {
-      weekendDays += 1;
-      rawBaseRental += input.weekendDailyRate;
-    } else {
-      weekdayDays += 1;
-      rawBaseRental += input.baseDailyRate;
-    }
-  }
-
   let multiDayDiscountPercent = 0;
-  if (billableDays >= 7) {
-    multiDayDiscountPercent = 20;
-  } else if (billableDays >= 3) {
-    multiDayDiscountPercent = 10;
+
+  if (plan === "hourly") {
+    const billableHours = Math.max(4, rawHours);
+    const hourly = input.hourlyRate ?? Math.round(input.baseDailyRate / 8);
+    rawBaseRental = billableHours * hourly;
+  } else if (plan === "package_8hr") {
+    const packs = Math.max(1, Math.ceil(rawHours / 8));
+    const packRate = input.package8hrRate ?? Math.round(input.baseDailyRate * 0.65);
+    rawBaseRental = packs * packRate;
+  } else if (plan === "outstation") {
+    const outRate = input.outstationDailyRate ?? Math.round(input.baseDailyRate * 1.15);
+    rawBaseRental = billableDays * outRate;
+    if (billableDays >= 5) multiDayDiscountPercent = 10;
+  } else {
+    for (let i = 0; i < billableDays; i++) {
+      const dayDate = new Date(start.getTime() + i * 24 * 60 * 60 * 1000);
+      if (isWeekendDay(dayDate)) {
+        weekendDays += 1;
+        rawBaseRental += input.weekendDailyRate;
+      } else {
+        weekdayDays += 1;
+        rawBaseRental += input.baseDailyRate;
+      }
+    }
+    if (billableDays >= 7) multiDayDiscountPercent = 20;
+    else if (billableDays >= 3) multiDayDiscountPercent = 10;
   }
 
   const multiDayDiscountAmount = Math.round((rawBaseRental * multiDayDiscountPercent) / 100);
@@ -152,18 +178,19 @@ export function calculateTripPrice(input: PriceInput): PriceBreakdown {
   const protection =
     PROTECTION_TIERS.find((p) => p.id === input.protectionTier) ?? PROTECTION_TIERS[0];
 
-  const mileageFee = mileage.extraPerDayInr * billableDays;
+  const mileageFee = plan === "hourly" || plan === "package_8hr" ? 0 : mileage.extraPerDayInr * billableDays;
   const protectionFee = protection.extraPerDayInr * billableDays;
-  const deliveryFee = input.pickupType === "delivery" ? BRAND.deliveryFeeInr : 0;
+  const deliveryFee =
+    input.pickupType === "delivery" ? (input.deliveryFeeOverride ?? BRAND.deliveryFeeInr) : 0;
   const childSeatFee = input.childSeat ? CHILD_SEAT_PER_DAY_INR * billableDays : 0;
 
   const preTaxRental = baseRentalTotal + mileageFee + protectionFee + deliveryFee + childSeatFee;
-  const gstAmount = Math.round(preTaxRental * 0.05); // 5% GST clearly itemized
+  const gstAmount = Math.round(preTaxRental * 0.05);
   const rentalTotal = preTaxRental + gstAmount;
   const totalDueNow = rentalTotal + input.securityDeposit;
 
   return {
-    totalHours,
+    totalHours: rawHours,
     billableDays,
     weekendDays,
     weekdayDays,
@@ -179,5 +206,44 @@ export function calculateTripPrice(input: PriceInput): PriceBreakdown {
     securityDeposit: input.securityDeposit,
     totalDueNow,
     effectiveDailyRate: Math.round(rentalTotal / billableDays),
+  };
+}
+
+export function calculateEndTripCharges(input: {
+  startOdometerKm: number;
+  endOdometerKm: number;
+  kmAllowanceTotal: number;
+  extraKmRate: number;
+  scheduledReturnAt: string;
+  actualReturnAt: string;
+  lateFeePerHour: number;
+  mileagePlan: MileagePlanId;
+}): {
+  distanceDrivenKm: number;
+  extraKm: number;
+  extraKmCharge: number;
+  lateHours: number;
+  lateFeeCharge: number;
+} {
+  const distanceDrivenKm = Math.max(0, input.endOdometerKm - input.startOdometerKm);
+  const extraKm =
+    input.mileagePlan === "unlimited"
+      ? 0
+      : Math.max(0, distanceDrivenKm - input.kmAllowanceTotal);
+  const extraKmCharge = extraKm * input.extraKmRate;
+
+  const sched = new Date(input.scheduledReturnAt).getTime();
+  const actual = new Date(input.actualReturnAt).getTime();
+  const lateMinutes = Math.max(0, Math.floor((actual - sched) / 60000));
+  // 30-minute grace period
+  const lateHours = lateMinutes > 30 ? Math.ceil((lateMinutes - 30) / 60) : 0;
+  const lateFeeCharge = lateHours * input.lateFeePerHour;
+
+  return {
+    distanceDrivenKm,
+    extraKm,
+    extraKmCharge,
+    lateHours,
+    lateFeeCharge,
   };
 }

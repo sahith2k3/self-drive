@@ -1,7 +1,13 @@
 import { notFound } from "next/navigation";
-import { getVehicleBySlug } from "@/lib/db";
+import { getAuthenticatedCustomerId } from "@/lib/auth";
+import { getCustomerById, getVehicleBySlug } from "@/lib/db";
 import { BookingFunnelClient } from "@/components/BookingFunnelClient";
-import type { MileagePlanId, PickupType, ProtectionTierId } from "@/lib/pricing";
+import type {
+  MileagePlanId,
+  PickupType,
+  PricingPlanType,
+  ProtectionTierId,
+} from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +20,7 @@ export default async function BookCarPage({
     pickupAt?: string;
     returnAt?: string;
     pickupType?: string;
+    pricingPlan?: string;
     mileagePlan?: string;
     protectionTier?: string;
     childSeat?: string;
@@ -27,6 +34,9 @@ export default async function BookCarPage({
     notFound();
   }
 
+  const customerId = await getAuthenticatedCustomerId();
+  const loggedInCustomer = customerId ? getCustomerById(customerId) : null;
+
   const defaultStart = new Date();
   defaultStart.setDate(defaultStart.getDate() + 1);
   defaultStart.setHours(10, 0, 0, 0);
@@ -37,6 +47,12 @@ export default async function BookCarPage({
   const pickupAt = query.pickupAt || defaultStart.toISOString();
   const returnAt = query.returnAt || defaultEnd.toISOString();
   const pickupType: PickupType = query.pickupType === "delivery" ? "delivery" : "hub";
+  const pricingPlan: PricingPlanType =
+    query.pricingPlan === "hourly" ||
+    query.pricingPlan === "outstation" ||
+    query.pricingPlan === "package_8hr"
+      ? query.pricingPlan
+      : "daily";
   const mileagePlan: MileagePlanId =
     query.mileagePlan === "extended_400" || query.mileagePlan === "unlimited"
       ? query.mileagePlan
@@ -50,9 +66,11 @@ export default async function BookCarPage({
   return (
     <BookingFunnelClient
       vehicle={vehicle}
+      loggedInCustomer={loggedInCustomer}
       pickupAt={pickupAt}
       returnAt={returnAt}
       initialPickupType={pickupType}
+      initialPricingPlan={pricingPlan}
       initialMileagePlan={mileagePlan}
       initialProtectionTier={protectionTier}
       initialChildSeat={childSeat}

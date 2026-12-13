@@ -37,7 +37,7 @@ export function TripLookupClient() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Enter Booking Code (e.g. KD-2041) or Phone Number"
+            placeholder="Booking Code (e.g. KD-2040) or Phone Number"
             className="w-full bg-transparent text-sm outline-none"
           />
         </div>
@@ -50,16 +50,20 @@ export function TripLookupClient() {
         </button>
       </form>
 
-      {/* Quick Demo Buttons */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-500">
-        <span>Try seeded demo bookings:</span>
-        {["KD-2041", "KD-2042", "KD-2040"].map((code) => (
+        <span>Demo trips:</span>
+        {[
+          { code: "KD-2042", hint: "Pending" },
+          { code: "KD-2041", hint: "Confirmed" },
+          { code: "KD-2040", hint: "Active GPS" },
+          { code: "KD-2038", hint: "Completed" },
+        ].map((item) => (
           <Link
-            key={code}
-            href={`/trips/${code}`}
+            key={item.code}
+            href={`/trips/${item.code}`}
             className="rounded-full border border-[#e7e5e0] bg-white px-2.5 py-1 font-mono font-semibold text-[#0f4c3a] hover:border-[#0f4c3a]"
           >
-            {code}
+            {item.code} ({item.hint})
           </Link>
         ))}
       </div>
@@ -68,17 +72,16 @@ export function TripLookupClient() {
         <div className="mt-6 space-y-3">
           {results.length === 0 ? (
             <div className="rounded-2xl border border-[#e7e5e0] bg-white p-6 text-center text-sm text-stone-600">
-              No bookings matched &ldquo;{query}&rdquo;. Double-check your booking code or mobile
-              number.
+              No bookings matched &ldquo;{query}&rdquo;.
             </div>
           ) : (
             results.map((b) => (
               <Link
                 key={b.id}
                 href={`/trips/${b.bookingCode}`}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5e0] bg-white p-5 hover:border-[#0f4c3a]"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5e0] bg-white p-4 hover:border-[#0f4c3a] sm:p-5"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3.5">
                   <img
                     src={b.vehicle.imageUrl}
                     alt={b.vehicle.makeModel}
@@ -89,7 +92,7 @@ export function TripLookupClient() {
                       <span className="font-mono text-sm font-bold text-[#141414]">
                         {b.bookingCode}
                       </span>
-                      <span className="rounded-full bg-[#faf9f6] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-stone-700">
+                      <span className="rounded-full bg-[#faf9f6] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-stone-700">
                         {b.status.replace("_", " ")}
                       </span>
                     </div>
@@ -102,7 +105,7 @@ export function TripLookupClient() {
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f4c3a]">
-                  View Trip Pass <ArrowRight className="h-3.5 w-3.5" />
+                  Manage Trip <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
             ))

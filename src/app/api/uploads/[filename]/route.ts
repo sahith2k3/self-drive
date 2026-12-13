@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {
+  getAuthenticatedCustomerId,
+  getAuthenticatedVendorId,
+  isAdminAuthenticated,
+} from "@/lib/auth";
 import { getUploadDir } from "@/lib/storage-paths";
 
 const UPLOAD_DIR = getUploadDir();
@@ -10,9 +14,17 @@ export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ filename: string }> }
 ) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: "Admin authentication required to view KYC files" }, { status: 401 });
+  const [isAdmin, customerId, vendorId] = await Promise.all([
+    isAdminAuthenticated(),
+    getAuthenticatedCustomerId(),
+    getAuthenticatedVendorId(),
+  ]);
+
+  if (!isAdmin && !customerId && !vendorId) {
+    return NextResponse.json(
+      { error: "Authentication required to view uploaded documents" },
+      { status: 401 }
+    );
   }
 
   const { filename } = await context.params;

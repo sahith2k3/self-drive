@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   createBookingAtomic,
+  getMasterData,
+  getPlatformSettings,
   listAllBookings,
   listBlockedSlots,
+  listCustomers,
   listVehicles,
+  listVendors,
 } from "@/lib/db";
 import { calculateTripPrice } from "@/lib/pricing";
 
@@ -14,9 +18,13 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    vehicles: listVehicles(),
+    vehicles: listVehicles({ includeUnapproved: true }),
     bookings: listAllBookings(),
     blockedSlots: listBlockedSlots(),
+    customers: listCustomers(),
+    vendors: listVendors(),
+    settings: getPlatformSettings(),
+    masterData: getMasterData(),
   });
 }
 
@@ -40,17 +48,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing manual booking fields" }, { status: 400 });
   }
 
-  const vehicle = listVehicles().find((v) => v.id === body.vehicleId);
+  const vehicle = listVehicles({ includeUnapproved: true }).find((v) => v.id === body.vehicleId);
   if (!vehicle) {
     return NextResponse.json({ error: "Vehicle not found" }, { status: 404 });
   }
 
   const price = calculateTripPrice({
+    hourlyRate: vehicle.hourlyRate,
     baseDailyRate: vehicle.baseDailyRate,
     weekendDailyRate: vehicle.weekendDailyRate,
+    outstationDailyRate: vehicle.outstationDailyRate,
+    package8hrRate: vehicle.package8hrRate,
     securityDeposit: vehicle.securityDeposit,
     pickupAt: body.pickupAt,
     returnAt: body.returnAt,
+    pricingPlan: "daily",
     mileagePlan: "standard_250",
     protectionTier: "standard",
     pickupType: "hub",
@@ -63,11 +75,13 @@ export async function POST(req: NextRequest) {
     returnAt: body.returnAt,
     pickupType: "hub",
     deliveryAddress: "",
+    pricingPlan: "daily",
     mileagePlan: "standard_250",
     protectionTier: "standard",
     childSeat: false,
     rentalAmount: price.rentalTotal,
     depositAmount: price.securityDeposit,
+    paymentMode: "online",
     paymentMethod: "Cash/Offline",
     source: "admin_manual",
     notes: body.notes ?? "Logged manually by owner",

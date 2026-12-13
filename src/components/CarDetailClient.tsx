@@ -9,22 +9,26 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  FileCheck2,
   Fuel,
   Gauge,
   Luggage,
   MapPin,
   Shield,
   Star,
+  Store,
   Users,
 } from "lucide-react";
 import { BRAND, formatInr } from "@/lib/brand";
 import {
   CHILD_SEAT_PER_DAY_INR,
   MILEAGE_PLANS,
+  PRICING_PLAN_OPTIONS,
   PROTECTION_TIERS,
   calculateTripPrice,
   type MileagePlanId,
   type PickupType,
+  type PricingPlanType,
   type ProtectionTierId,
 } from "@/lib/pricing";
 import type { Vehicle } from "@/lib/types";
@@ -42,6 +46,7 @@ interface CarDetailClientProps {
   initialPickupAt?: string;
   initialReturnAt?: string;
   initialPickupType?: PickupType;
+  initialPricingPlan?: PricingPlanType;
 }
 
 function toLocalInputValue(date: Date): string {
@@ -66,6 +71,7 @@ export function CarDetailClient({
   initialPickupAt,
   initialReturnAt,
   initialPickupType,
+  initialPricingPlan,
 }: CarDetailClientProps) {
   const router = useRouter();
 
@@ -91,6 +97,7 @@ export function CarDetailClient({
   const [pickupInput, setPickupInput] = useState(defaults.pickup);
   const [returnInput, setReturnInput] = useState(defaults.return);
   const [pickupType, setPickupType] = useState<PickupType>(initialPickupType ?? "hub");
+  const [pricingPlan, setPricingPlan] = useState<PricingPlanType>(initialPricingPlan ?? "daily");
   const [mileagePlan, setMileagePlan] = useState<MileagePlanId>("standard_250");
   const [protectionTier, setProtectionTier] = useState<ProtectionTierId>("standard");
   const [childSeat, setChildSeat] = useState(false);
@@ -163,17 +170,21 @@ export function CarDetailClient({
   const breakdown = useMemo(
     () =>
       calculateTripPrice({
+        hourlyRate: vehicle.hourlyRate,
         baseDailyRate: vehicle.baseDailyRate,
         weekendDailyRate: vehicle.weekendDailyRate,
+        outstationDailyRate: vehicle.outstationDailyRate,
+        package8hrRate: vehicle.package8hrRate,
         securityDeposit: vehicle.securityDeposit,
         pickupAt: pickupIso,
         returnAt: returnIso,
+        pricingPlan,
         mileagePlan,
         protectionTier,
         pickupType,
         childSeat,
       }),
-    [vehicle, pickupIso, returnIso, mileagePlan, protectionTier, pickupType, childSeat]
+    [vehicle, pickupIso, returnIso, pricingPlan, mileagePlan, protectionTier, pickupType, childSeat]
   );
 
   const next14Days = useMemo(() => {
@@ -208,6 +219,7 @@ export function CarDetailClient({
       pickupAt: pickupIso,
       returnAt: returnIso,
       pickupType,
+      pricingPlan,
       mileagePlan,
       protectionTier,
       childSeat: childSeat ? "1" : "0",
@@ -222,13 +234,12 @@ export function CarDetailClient({
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-[#141414]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Back to all 10 cars
+        Back to fleet
       </Link>
 
       <div className="mt-4 grid gap-6 lg:mt-5 lg:grid-cols-12 lg:gap-8">
         {/* Left 7 Columns */}
-        <div className="space-y-6 lg:col-span-7 lg:space-y-8">
-          {/* Studio Hero Card */}
+        <div className="space-y-6 lg:col-span-7 lg:space-y-7">
           <div className="overflow-hidden rounded-3xl border border-[#e7e5e0] bg-white">
             <div className="relative aspect-[16/10] bg-[#f4f2ee]">
               <img
@@ -253,7 +264,7 @@ export function CarDetailClient({
                     {vehicle.year} {vehicle.makeModel}
                   </h1>
                   <p className="mt-0.5 text-xs font-medium text-stone-500 sm:mt-1 sm:text-sm">
-                    {vehicle.trim} • {vehicle.color}
+                    {vehicle.trim} • {vehicle.color} • {vehicle.city}
                   </p>
                 </div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-2.5 py-1 text-xs font-semibold text-stone-800">
@@ -262,11 +273,22 @@ export function CarDetailClient({
                 </div>
               </div>
 
+              {/* Vendor & Compliance Strip */}
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f4c3a]/8 px-3 py-1 font-semibold text-[#0f4c3a]">
+                  <Store className="h-3.5 w-3.5" />
+                  {vehicle.vendorName || "Kora Flagship Garage"} ({(vehicle.vendorRating ?? 4.9).toFixed(1)}★)
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-3 py-1 font-medium text-stone-700">
+                  <FileCheck2 className="h-3.5 w-3.5 text-[#0f4c3a]" />
+                  RC • Insurance • PUC Verified
+                </span>
+              </div>
+
               <p className="mt-3 text-xs leading-relaxed text-stone-600 sm:mt-4 sm:text-sm">
                 {vehicle.tagline}
               </p>
 
-              {/* Compact 4-column specs */}
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:grid-cols-4 sm:gap-3">
                 <div className="rounded-2xl bg-[#faf9f6] p-3">
                   <Gauge className="h-4 w-4 text-[#0f4c3a]" />
@@ -285,14 +307,13 @@ export function CarDetailClient({
                 </div>
                 <div className="rounded-2xl bg-[#faf9f6] p-3">
                   <Luggage className="h-4 w-4 text-[#0f4c3a]" />
-                  <div className="mt-1 text-[10px] text-stone-500">Bags</div>
+                  <div className="mt-1 text-[10px] text-stone-500">KM Limit</div>
                   <div className="text-xs font-semibold text-[#141414]">
-                    {vehicle.luggageBags} Suitcases
+                    {vehicle.kmLimitDaily}/d (₹{vehicle.extraKmRate}/km)
                   </div>
                 </div>
               </div>
 
-              {/* Feature Pills */}
               <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
                 {vehicle.highlights.map((feat) => (
                   <span
@@ -307,21 +328,48 @@ export function CarDetailClient({
             </div>
           </div>
 
-          {/* Mobile Quick Trip Dates Card (visible right near top on phones) */}
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 lg:hidden">
-            <div className="flex items-baseline justify-between border-b border-[#e7e5e0] pb-3">
-              <div>
-                <span className="font-mono text-xl font-bold text-[#141414]">
-                  {formatInr(vehicle.baseDailyRate)}
-                </span>
-                <span className="text-xs text-stone-500"> / weekday</span>
-              </div>
-              <span className="text-[11px] font-medium text-stone-500">
-                Wknd: {formatInr(vehicle.weekendDailyRate)}
-              </span>
-            </div>
+          {/* Pricing Plan Selector (Hourly / Daily / Package / Outstation) */}
+          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+            <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
+              1. Pricing Plan (Hourly / Daily / Outstation / Pack)
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:grid-cols-4">
+              {PRICING_PLAN_OPTIONS.map((opt) => {
+                const active = pricingPlan === opt.id;
+                const displayRate =
+                  opt.id === "hourly"
+                    ? `${formatInr(vehicle.hourlyRate)}/hr`
+                    : opt.id === "package_8hr"
+                      ? `${formatInr(vehicle.package8hrRate)}`
+                      : opt.id === "outstation"
+                        ? `${formatInr(vehicle.outstationDailyRate)}/d`
+                        : `${formatInr(vehicle.baseDailyRate)}/d`;
 
-            <div className="mt-3.5 space-y-3">
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPricingPlan(opt.id)}
+                    className={`rounded-2xl border p-3 text-left transition-all ${
+                      active
+                        ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
+                        : "border-[#e7e5e0] bg-white hover:border-stone-400"
+                    }`}
+                  >
+                    <div className="text-xs font-semibold text-[#141414]">{opt.label}</div>
+                    <div className="mt-1 font-mono text-xs font-bold text-[#0f4c3a]">
+                      {displayRate}
+                    </div>
+                    <div className="mt-1 text-[10px] text-stone-500">{opt.subtitle}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile Quick Trip Dates Card */}
+          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 lg:hidden">
+            <div className="mt-1 space-y-3">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                   Pickup Date &amp; Time
@@ -385,7 +433,7 @@ export function CarDetailClient({
             </div>
           </div>
 
-          {/* Live 14-Day Availability Calendar — Horizontally scrollable on mobile */}
+          {/* 14-Day Calendar */}
           <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -425,7 +473,7 @@ export function CarDetailClient({
             {busyWindows.length > 0 && (
               <div className="mt-4 space-y-1.5 border-t border-[#e7e5e0] pt-3">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Upcoming Reserved Windows (+{vehicle.turnaroundBufferMins}m buffer)
+                  Reserved Windows (+{vehicle.turnaroundBufferMins}m buffer)
                 </div>
                 {busyWindows.map((w, idx) => (
                   <div
@@ -442,48 +490,50 @@ export function CarDetailClient({
             )}
           </div>
 
-          {/* Mileage Plan Selector */}
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
-            <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
-              1. Kilometre Plan
-            </h2>
-            <div className="mt-3 grid gap-2.5 sm:mt-4 sm:grid-cols-3 sm:gap-3">
-              {MILEAGE_PLANS.map((plan) => {
-                const selected = mileagePlan === plan.id;
-                return (
-                  <button
-                    key={plan.id}
-                    type="button"
-                    onClick={() => setMileagePlan(plan.id)}
-                    className={`rounded-2xl border p-3.5 text-left transition-all sm:p-4 ${
-                      selected
-                        ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
-                        : "border-[#e7e5e0] bg-white hover:border-stone-400"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between sm:block">
-                      <div className="text-xs font-semibold text-[#141414]">{plan.label}</div>
-                      <div className="font-mono text-xs font-bold text-stone-800 sm:mt-1.5">
-                        {plan.extraPerDayInr === 0
-                          ? "Included"
-                          : `+${formatInr(plan.extraPerDayInr)}/d`}
+          {/* Mileage Plan Selector (relevant for Daily / Outstation) */}
+          {(pricingPlan === "daily" || pricingPlan === "outstation") && (
+            <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+              <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
+                2. Kilometre Plan
+              </h2>
+              <div className="mt-3 grid gap-2.5 sm:mt-4 sm:grid-cols-3 sm:gap-3">
+                {MILEAGE_PLANS.map((plan) => {
+                  const selected = mileagePlan === plan.id;
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      onClick={() => setMileagePlan(plan.id)}
+                      className={`rounded-2xl border p-3.5 text-left transition-all sm:p-4 ${
+                        selected
+                          ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
+                          : "border-[#e7e5e0] bg-white hover:border-stone-400"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between sm:block">
+                        <div className="text-xs font-semibold text-[#141414]">{plan.label}</div>
+                        <div className="font-mono text-xs font-bold text-stone-800 sm:mt-1.5">
+                          {plan.extraPerDayInr === 0
+                            ? "Included"
+                            : `+${formatInr(plan.extraPerDayInr)}/d`}
+                        </div>
                       </div>
-                    </div>
-                    <div className="mt-1 text-xs font-medium text-[#0f4c3a]">
-                      {plan.kmPerDayLabel}
-                    </div>
-                  </button>
-                );
-              })}
+                      <div className="mt-1 text-xs font-medium text-[#0f4c3a]">
+                        {plan.kmPerDayLabel}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Protection Tier Selector */}
           <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-[#0f4c3a]" />
               <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
-                2. Damage Protection
+                3. Damage Protection
               </h2>
             </div>
             <div className="mt-3 grid gap-2.5 sm:mt-4 sm:grid-cols-3 sm:gap-3">
@@ -515,18 +565,6 @@ export function CarDetailClient({
                 );
               })}
             </div>
-
-            <label className="mt-3 flex cursor-pointer items-center justify-between rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-xs lg:hidden">
-              <span className="font-medium text-stone-700">
-                Child Safety Seat (+{formatInr(CHILD_SEAT_PER_DAY_INR)}/day)
-              </span>
-              <input
-                type="checkbox"
-                checked={childSeat}
-                onChange={(e) => setChildSeat(e.target.checked)}
-                className="h-4 w-4 accent-[#0f4c3a]"
-              />
-            </label>
           </div>
         </div>
 
@@ -538,10 +576,10 @@ export function CarDetailClient({
                 <span className="font-mono text-2xl font-bold text-[#141414]">
                   {formatInr(vehicle.baseDailyRate)}
                 </span>
-                <span className="text-xs text-stone-500"> / weekday</span>
+                <span className="text-xs text-stone-500"> / day</span>
               </div>
-              <span className="text-xs font-medium text-stone-500">
-                Weekend: {formatInr(vehicle.weekendDailyRate)}/day
+              <span className="font-mono text-xs font-medium text-stone-500">
+                Hourly: {formatInr(vehicle.hourlyRate)}/hr
               </span>
             </div>
 
@@ -584,7 +622,7 @@ export function CarDetailClient({
                         : "border-[#e7e5e0] text-stone-600"
                     }`}
                   >
-                    Indiranagar Hub (Free)
+                    Hub Pickup (Free)
                   </button>
                   <button
                     type="button"
@@ -621,7 +659,7 @@ export function CarDetailClient({
               ) : effectiveAvailability.available ? (
                 <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#0f4c3a]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  Selected dates are open! Includes 120-min sanitization buffer.
+                  Selected dates are open! Includes {vehicle.turnaroundBufferMins}-min buffer.
                 </div>
               ) : (
                 <div className="flex items-start gap-2 rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
@@ -634,8 +672,8 @@ export function CarDetailClient({
             <div className="mt-5 space-y-2 border-t border-[#e7e5e0] pt-4 text-xs text-stone-600">
               <div className="flex justify-between">
                 <span>
-                  Base rental ({breakdown.billableDays} day
-                  {breakdown.billableDays > 1 ? "s" : ""})
+                  Base ({pricingPlan.replace("_", " ").toUpperCase()} • {breakdown.totalHours}h /{" "}
+                  {breakdown.billableDays}d)
                 </span>
                 <span className="font-mono font-medium text-[#141414]">
                   {formatInr(breakdown.baseRentalTotal + breakdown.multiDayDiscountAmount)}
@@ -671,7 +709,7 @@ export function CarDetailClient({
 
               {breakdown.deliveryFee > 0 && (
                 <div className="flex justify-between">
-                  <span>Doorstep delivery &amp; pickup</span>
+                  <span>Doorstep delivery</span>
                   <span className="font-mono text-[#141414]">
                     {formatInr(breakdown.deliveryFee)}
                   </span>
@@ -716,7 +754,7 @@ export function CarDetailClient({
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
               <MapPin className="h-3.5 w-3.5 text-[#0f4c3a]" />
-              Owner verifies Driving License before final confirmation.
+              Vendor/Admin verifies Driving License before handover.
             </p>
           </div>
         </div>
@@ -727,7 +765,7 @@ export function CarDetailClient({
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-medium text-stone-500">
-              {breakdown.billableDays}d trip + {formatInr(breakdown.securityDeposit)} deposit
+              {pricingPlan.replace("_", " ").toUpperCase()} + {formatInr(breakdown.securityDeposit)} dep
             </div>
             <div className="font-mono text-lg font-bold text-[#141414]">
               {formatInr(breakdown.rentalTotal)}
