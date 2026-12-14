@@ -345,7 +345,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `kora-drive-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `own-cars-report-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -422,13 +422,13 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
           <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf9f6] p-3 text-xs text-stone-600">
             <div>
               Demo: <span className="font-mono font-bold text-[#141414]">admin</span> /{" "}
-              <span className="font-mono font-bold text-[#141414]">kora1234</span>
+              <span className="font-mono font-bold text-[#141414]">owncars1234</span>
             </div>
             <button
               type="button"
               onClick={() => {
                 setUsername("admin");
-                setPassword("kora1234");
+                setPassword("owncars1234");
                 setAuthError("");
               }}
               className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]"
@@ -574,7 +574,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   <span className="h-2.5 w-2.5 rounded-sm bg-[#0f4c3a]" /> Confirmed
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-blue-600" /> Active
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#141414]" /> Active
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> Blocked
@@ -625,12 +625,12 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         let cellClass = "bg-emerald-50/40";
                         let cellLabel = "";
                         if (booking) {
-                          cellLabel = booking.bookingCode.replace("KD-", "");
+                          cellLabel = booking.bookingCode.replace(/^(KD|OC)-/, "");
                           cellClass =
                             booking.status === "pending_approval"
                               ? "bg-amber-400 text-amber-950 font-bold"
                               : booking.status === "active"
-                                ? "bg-blue-600 text-white font-bold"
+                                ? "bg-[#141414] text-white font-bold"
                                 : "bg-[#0f4c3a] text-white font-bold";
                         } else if (block) {
                           cellLabel = "BLK";
@@ -749,7 +749,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         "Trip started & GPS activated."
                       )
                     }
-                    className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white"
+                    className="rounded-xl bg-[#0f4c3a] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0a382b]"
                   >
                     Approve Trip Start
                   </button>
@@ -1085,7 +1085,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       activeTrip
-                        ? "bg-blue-100 text-blue-800"
+                        ? "bg-[#0f4c3a]/12 text-[#0f4c3a]"
                         : "bg-stone-100 text-stone-600"
                     }`}
                   >

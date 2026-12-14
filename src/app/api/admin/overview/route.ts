@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     customer: {
       fullName: body.fullName,
       phone: body.phone,
-      email: body.email || "walkin@koradrive.in",
+      email: body.email || "walkin@owncars.in",
       licenseNumber: body.licenseNumber || "VERIFIED-OFFLINE",
       govtIdType: "Aadhaar",
       licenseImagePath: "",

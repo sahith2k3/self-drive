@@ -30,11 +30,11 @@ import {
 } from "./pricing";
 
 const DATA_DIR = getDataDir();
-const DB_PATH = path.join(DATA_DIR, "kora-drive.db");
+const DB_PATH = path.join(DATA_DIR, "own-cars.db");
 
 declare global {
-  var __koraDriveDb: DatabaseSync | undefined;
-  var __koraDriveSeeded: boolean | undefined;
+  var __ownCarsDb: DatabaseSync | undefined;
+  var __ownCarsSeeded: boolean | undefined;
 }
 
 function ensureColumn(db: DatabaseSync, table: string, column: string, definition: string) {
@@ -49,20 +49,20 @@ function getDb(): DatabaseSync {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 
-  if (!globalThis.__koraDriveDb) {
+  if (!globalThis.__ownCarsDb) {
     const db = new DatabaseSync(DB_PATH);
     db.exec("PRAGMA journal_mode = WAL;");
     db.exec("PRAGMA foreign_keys = ON;");
     initSchema(db);
-    globalThis.__koraDriveDb = db;
+    globalThis.__ownCarsDb = db;
   }
 
-  if (!globalThis.__koraDriveSeeded) {
-    seedIfEmpty(globalThis.__koraDriveDb);
-    globalThis.__koraDriveSeeded = true;
+  if (!globalThis.__ownCarsSeeded) {
+    seedIfEmpty(globalThis.__ownCarsDb);
+    globalThis.__ownCarsSeeded = true;
   }
 
-  return globalThis.__koraDriveDb;
+  return globalThis.__ownCarsDb;
 }
 
 function initSchema(db: DatabaseSync) {
@@ -225,7 +225,7 @@ function initSchema(db: DatabaseSync) {
     );
   `);
 
-  // Safe migrations for any existing local kora-drive.db
+  // Safe migrations for any existing local own-cars.db
   ensureColumn(db, "vehicles", "vendor_id", "TEXT NOT NULL DEFAULT 'vnd-1'");
   ensureColumn(db, "vehicles", "city", "TEXT NOT NULL DEFAULT 'Bengaluru'");
   ensureColumn(db, "vehicles", "brand", "TEXT NOT NULL DEFAULT ''");
@@ -348,14 +348,14 @@ function seedIfEmpty(db: DatabaseSync) {
     `);
     insVendor.run(
       "vnd-1",
-      "Kora Flagship Garage",
+      "Own Cars Flagship Garage",
       "Vikram Shetty",
       "+91 98450 12345",
-      "vendor@koradrive.in",
+      "vendor@owncars.in",
       "Bengaluru",
       "/demo-kyc-dl.svg",
       "/demo-kyc-id.svg",
-      "Kora Drive Mobility LLP",
+      "Own Cars Mobility LLP",
       "XXXX-XXXX-8841",
       "HDFC0000412",
       15,
@@ -369,7 +369,7 @@ function seedIfEmpty(db: DatabaseSync) {
       "Apex Wheels Indiranagar",
       "Nikhil Gowda",
       "+91 98860 55412",
-      "apex@koradrive.in",
+      "apex@owncars.in",
       "Bengaluru",
       "/demo-kyc-dl.svg",
       "/demo-kyc-id.svg",
@@ -387,7 +387,7 @@ function seedIfEmpty(db: DatabaseSync) {
       "Coastal Cruise Goa",
       "Rhea Fernandes",
       "+91 97650 22190",
-      "coastal@koradrive.in",
+      "coastal@owncars.in",
       "Goa",
       "/demo-kyc-dl.svg",
       "/demo-kyc-id.svg",
@@ -873,7 +873,7 @@ function seedIfEmpty(db: DatabaseSync) {
   // Sample 1: Confirmed booking (ready for 4-photo Start Trip flow!)
   insertBooking.run(
     "bkg-1",
-    "KD-2041",
+    "OC-2041",
     "veh-1",
     "vnd-1",
     "cust-1",
@@ -918,7 +918,7 @@ function seedIfEmpty(db: DatabaseSync) {
   // Sample 2: Pending Approval
   insertBooking.run(
     "bkg-2",
-    "KD-2042",
+    "OC-2042",
     "veh-7",
     "vnd-1",
     "cust-2",
@@ -970,7 +970,7 @@ function seedIfEmpty(db: DatabaseSync) {
   };
   insertBooking.run(
     "bkg-3",
-    "KD-2040",
+    "OC-2040",
     "veh-4",
     "vnd-1",
     "cust-3",
@@ -1015,7 +1015,7 @@ function seedIfEmpty(db: DatabaseSync) {
   // Sample 4: Completed booking (Apex Wheels vendor) with extra KM & invoice
   insertBooking.run(
     "bkg-4",
-    "KD-2038",
+    "OC-2038",
     "veh-5",
     "vnd-2",
     "cust-1",
@@ -1897,7 +1897,7 @@ export function createBookingAtomic(
 
     const bookingId = `bkg-${crypto.randomUUID().slice(0, 8)}`;
     const randomDigits = Math.floor(2100 + Math.random() * 7899);
-    const bookingCode = `KD-${randomDigits}`;
+    const bookingCode = `OC-${randomDigits}`;
     const status: BookingStatus = payload.initialStatus ?? "pending_approval";
     const paymentStatus = status === "confirmed" ? "captured" : "authorized";
 

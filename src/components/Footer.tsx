@@ -79,8 +79,8 @@ export function Footer() {
       <div className="border-t border-[#e7e5e0] bg-[#faf9f6] px-4 py-4 text-center text-xs text-stone-500">
         © {new Date().getFullYear()} {BRAND.name} • Demo OTP:{" "}
         <span className="font-mono font-semibold text-stone-700">123456</span> • Vendor:{" "}
-        <span className="font-mono font-semibold text-stone-700">vendor@koradrive.in / vendor1234</span> • Admin:{" "}
-        <span className="font-mono font-semibold text-stone-700">admin / kora1234</span>
+        <span className="font-mono font-semibold text-stone-700">vendor@owncars.in / vendor1234</span> • Admin:{" "}
+        <span className="font-mono font-semibold text-stone-700">admin / owncars1234</span>
       </div>
     </footer>
   );

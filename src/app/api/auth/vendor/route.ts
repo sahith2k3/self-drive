@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   const vendor = getVendorByIdentifier(body.identifier);
   if (!vendor || body.password !== DEMO_VENDOR_PASSWORD) {
     return NextResponse.json(
-      { error: "Invalid vendor credentials. Demo: vendor@koradrive.in / vendor1234" },
+      { error: "Invalid vendor credentials. Demo: vendor@owncars.in / vendor1234" },
       { status: 401 }
     );
   }

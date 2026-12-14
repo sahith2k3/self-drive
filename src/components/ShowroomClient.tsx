@@ -551,7 +551,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
 
                     <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-stone-500">
                       <Store className="h-3 w-3 text-[#0f4c3a]" />
-                      <span>{car.vendorName || "Kora Flagship Garage"}</span>
+                      <span>{car.vendorName || "Own Cars Flagship Garage"}</span>
                     </div>
 
                     {datesApplied && !isAvailable && availInfo?.reason && (

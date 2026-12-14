@@ -277,7 +277,7 @@ export function CarDetailClient({
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f4c3a]/8 px-3 py-1 font-semibold text-[#0f4c3a]">
                   <Store className="h-3.5 w-3.5" />
-                  {vehicle.vendorName || "Kora Flagship Garage"} ({(vehicle.vendorRating ?? 4.9).toFixed(1)}★)
+                  {vehicle.vendorName || "Own Cars Flagship Garage"} ({(vehicle.vendorRating ?? 4.9).toFixed(1)}★)
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-3 py-1 font-medium text-stone-700">
                   <FileCheck2 className="h-3.5 w-3.5 text-[#0f4c3a]" />

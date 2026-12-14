@@ -37,7 +37,7 @@ export function TripLookupClient() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Booking Code (e.g. KD-2040) or Phone Number"
+            placeholder="Booking Code (e.g. OC-2040) or Phone Number"
             className="w-full bg-transparent text-sm outline-none"
           />
         </div>
@@ -53,10 +53,10 @@ export function TripLookupClient() {
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-500">
         <span>Demo trips:</span>
         {[
-          { code: "KD-2042", hint: "Pending" },
-          { code: "KD-2041", hint: "Confirmed" },
-          { code: "KD-2040", hint: "Active GPS" },
-          { code: "KD-2038", hint: "Completed" },
+          { code: "OC-2042", hint: "Pending" },
+          { code: "OC-2041", hint: "Confirmed" },
+          { code: "OC-2040", hint: "Active GPS" },
+          { code: "OC-2038", hint: "Completed" },
         ].map((item) => (
           <Link
             key={item.code}

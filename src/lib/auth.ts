@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
-export const ADMIN_COOKIE_NAME = "kora_admin_session";
-export const USER_COOKIE_NAME = "kora_user_session";
-export const VENDOR_COOKIE_NAME = "kora_vendor_session";
+export const ADMIN_COOKIE_NAME = "owncars_admin_session";
+export const USER_COOKIE_NAME = "owncars_user_session";
+export const VENDOR_COOKIE_NAME = "owncars_vendor_session";
 
 const DEFAULT_USERNAME = "admin";
-const DEFAULT_PASSWORD = "kora1234";
+const DEFAULT_PASSWORD = "owncars1234";
 
 export function getAdminCredentials(): { username: string; password: string } {
   return {
@@ -16,7 +16,7 @@ export function getAdminCredentials(): { username: string; password: string } {
 }
 
 function getSessionSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || "kora-drive-local-dev-secret-change-in-prod";
+  return process.env.ADMIN_SESSION_SECRET || "own-cars-local-dev-secret-change-in-prod";
 }
 
 export function signSessionValue(payload: string): string {

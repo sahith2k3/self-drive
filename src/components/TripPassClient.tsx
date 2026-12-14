@@ -132,7 +132,7 @@ export function TripPassClient({
       icon: Clock,
     },
     confirmed: { label: "Confirmed — Upload Start Photos", cls: "bg-emerald-100 text-[#0f4c3a]", icon: CheckCircle2 },
-    active: { label: "Active Trip • GPS Live", cls: "bg-blue-100 text-blue-900", icon: Navigation },
+    active: { label: "Active Trip • GPS Live", cls: "bg-[#0f4c3a] text-white", icon: Navigation },
     completed: { label: "Completed • Invoice Ready", cls: "bg-stone-200 text-stone-800", icon: CheckCircle2 },
     cancelled: { label: "Cancelled", cls: "bg-rose-100 text-rose-800", icon: XCircle },
   }[booking.status];
@@ -331,36 +331,36 @@ export function TripPassClient({
           {booking.status === "active" && (
             <div className="space-y-4">
               {/* Live GPS Tracking Card */}
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#0f4c3a]/25 bg-[#0f4c3a]/5 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Navigation className="h-4 w-4 text-blue-700" />
+                    <Navigation className="h-4 w-4 text-[#0f4c3a]" />
                     <h2 className="text-sm font-semibold text-[#141414]">
                       Live Car GPS Tracking
                     </h2>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f4c3a] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                     GPS ACTIVE
                   </span>
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-2.5 text-xs">
-                  <div className="rounded-xl bg-white p-3">
+                  <div className="rounded-xl border border-[#e7e5e0] bg-white p-3">
                     <div className="text-[10px] text-stone-500">Distance Covered</div>
                     <div className="mt-0.5 font-mono text-sm font-bold text-[#141414]">
                       {booking.gpsDistanceKm.toFixed(1)} km
                     </div>
                   </div>
-                  <div className="rounded-xl bg-white p-3">
+                  <div className="rounded-xl border border-[#e7e5e0] bg-white p-3">
                     <div className="text-[10px] text-stone-500">Time Remaining</div>
                     <div className="mt-0.5 font-mono text-sm font-bold text-[#141414]">
                       {remainingHours} hrs
                     </div>
                   </div>
-                  <div className="rounded-xl bg-white p-3">
+                  <div className="rounded-xl border border-[#e7e5e0] bg-white p-3">
                     <div className="text-[10px] text-stone-500">Live Coordinates</div>
-                    <div className="mt-0.5 font-mono text-[11px] font-semibold text-blue-800">
+                    <div className="mt-0.5 font-mono text-[11px] font-semibold text-[#0f4c3a]">
                       {booking.gpsLat.toFixed(4)}, {booking.gpsLng.toFixed(4)}
                     </div>
                   </div>

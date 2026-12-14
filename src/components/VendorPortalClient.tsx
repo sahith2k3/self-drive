@@ -276,7 +276,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                     type="text"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="vendor@koradrive.in"
+                    placeholder="vendor@owncars.in"
                     className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
                     required
                   />
@@ -303,12 +303,12 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
 
               <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf9f6] p-3 text-xs text-stone-600">
                 <div className="font-mono text-[11px]">
-                  vendor@koradrive.in / vendor1234
+                  vendor@owncars.in / vendor1234
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    setIdentifier("vendor@koradrive.in");
+                    setIdentifier("vendor@owncars.in");
                     setPassword("vendor1234");
                     setAuthErr("");
                   }}
@@ -581,7 +581,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
               )}
 
               {b.endPhotos && (
-                <div className="mt-2 rounded-xl bg-blue-50/70 px-3 py-2 text-xs text-blue-900">
+                <div className="mt-2 rounded-xl bg-[#f4f2ee] px-3 py-2 text-xs text-[#141414]">
                   ✓ 4 End-Trip photos uploaded — verify odometer &amp; damage to complete trip.
                 </div>
               )}
@@ -625,7 +625,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                         "Trip start approved & GPS tracking activated!"
                       )
                     }
-                    className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white"
+                    className="rounded-xl bg-[#0f4c3a] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0a382b]"
                   >
                     Approve Trip Start (Activate GPS)
                   </button>
@@ -892,7 +892,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       activeTrip
-                        ? "bg-blue-100 text-blue-800"
+                        ? "bg-[#0f4c3a]/12 text-[#0f4c3a]"
                         : "bg-stone-100 text-stone-600"
                     }`}
                   >

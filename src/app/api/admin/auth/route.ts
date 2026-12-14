@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
   if (!validUser || !validPass) {
     return NextResponse.json(
-      { error: "Invalid username or password. Demo login: admin / kora1234" },
+      { error: "Invalid username or password. Demo login: admin / owncars1234" },
       { status: 401 }
     );
   }
