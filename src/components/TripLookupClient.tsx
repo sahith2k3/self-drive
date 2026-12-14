@@ -9,6 +9,9 @@ import type { BookingWithDetails } from "@/lib/types";
 export function TripLookupClient() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<BookingWithDetails[] | null>(null);
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "active" | "pending" | "completed" | "cancelled"
+  >("all");
   const [loading, setLoading] = useState(false);
 
   async function handleSearch(e: React.FormEvent, override?: string) {
@@ -24,6 +27,17 @@ export function TripLookupClient() {
       setLoading(false);
     }
   }
+
+  const filtered = (results ?? []).filter((b) => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "pending")
+      return (
+        b.status === "pending_approval" ||
+        b.status === "pending_hold" ||
+        b.status === "confirmed"
+      );
+    return b.status === statusFilter;
+  });
 
   return (
     <div>
@@ -70,12 +84,31 @@ export function TripLookupClient() {
 
       {results !== null && (
         <div className="mt-6 space-y-3">
-          {results.length === 0 ? (
+          {results.length > 0 && (
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+              {(["all", "active", "pending", "completed", "cancelled"] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`rounded-full px-3 py-1 text-[11px] font-semibold capitalize ${
+                    statusFilter === st
+                      ? "bg-[#141414] text-white"
+                      : "border border-[#e7e5e0] bg-white text-stone-600"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filtered.length === 0 ? (
             <div className="rounded-2xl border border-[#e7e5e0] bg-white p-6 text-center text-sm text-stone-600">
-              No bookings matched &ldquo;{query}&rdquo;.
+              No bookings matched your filter.
             </div>
           ) : (
-            results.map((b) => (
+            filtered.map((b) => (
               <Link
                 key={b.id}
                 href={`/trips/${b.bookingCode}`}

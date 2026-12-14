@@ -218,12 +218,16 @@ export function calculateEndTripCharges(input: {
   actualReturnAt: string;
   lateFeePerHour: number;
   mileagePlan: MileagePlanId;
+  startFuelPercent?: number;
+  endFuelPercent?: number;
+  fuelDiffRatePerPercent?: number;
 }): {
   distanceDrivenKm: number;
   extraKm: number;
   extraKmCharge: number;
   lateHours: number;
   lateFeeCharge: number;
+  fuelDiffCharge: number;
 } {
   const distanceDrivenKm = Math.max(0, input.endOdometerKm - input.startOdometerKm);
   const extraKm =
@@ -239,11 +243,17 @@ export function calculateEndTripCharges(input: {
   const lateHours = lateMinutes > 30 ? Math.ceil((lateMinutes - 30) / 60) : 0;
   const lateFeeCharge = lateHours * input.lateFeePerHour;
 
+  const startFuel = input.startFuelPercent ?? 100;
+  const endFuel = input.endFuelPercent ?? startFuel;
+  const missingFuelPct = Math.max(0, startFuel - endFuel);
+  const fuelDiffCharge = missingFuelPct * (input.fuelDiffRatePerPercent ?? 60);
+
   return {
     distanceDrivenKm,
     extraKm,
     extraKmCharge,
     lateHours,
     lateFeeCharge,
+    fuelDiffCharge,
   };
 }

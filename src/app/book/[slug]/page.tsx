@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getAuthenticatedCustomerId } from "@/lib/auth";
-import { getCustomerById, getVehicleBySlug } from "@/lib/db";
+import { getCustomerById, getPlatformSettings, getVehicleBySlug } from "@/lib/db";
 import { BookingFunnelClient } from "@/components/BookingFunnelClient";
 import type {
   MileagePlanId,
@@ -36,6 +36,7 @@ export default async function BookCarPage({
 
   const customerId = await getAuthenticatedCustomerId();
   const loggedInCustomer = customerId ? getCustomerById(customerId) : null;
+  const settings = getPlatformSettings();
 
   const defaultStart = new Date();
   defaultStart.setDate(defaultStart.getDate() + 1);
@@ -67,6 +68,8 @@ export default async function BookCarPage({
     <BookingFunnelClient
       vehicle={vehicle}
       loggedInCustomer={loggedInCustomer}
+      codEnabled={settings.codEnabled}
+      deliveryFeeOverride={settings.defaultDeliveryFee}
       pickupAt={pickupAt}
       returnAt={returnAt}
       initialPickupType={pickupType}

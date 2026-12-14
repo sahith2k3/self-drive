@@ -101,6 +101,7 @@ export function CarDetailClient({
   const [mileagePlan, setMileagePlan] = useState<MileagePlanId>("standard_250");
   const [protectionTier, setProtectionTier] = useState<ProtectionTierId>("standard");
   const [childSeat, setChildSeat] = useState(false);
+  const [activePhoto, setActivePhoto] = useState<"exterior" | "interior">("exterior");
 
   const [availability, setAvailability] = useState<{
     checking: boolean;
@@ -243,8 +244,12 @@ export function CarDetailClient({
           <div className="overflow-hidden rounded-3xl border border-[#e7e5e0] bg-white">
             <div className="relative aspect-[16/10] bg-[#f4f2ee]">
               <img
-                src={vehicle.imageUrl}
-                alt={`${vehicle.year} ${vehicle.makeModel}`}
+                src={
+                  activePhoto === "interior"
+                    ? vehicle.interiorImageUrl || "/cars/interior-preview.svg"
+                    : vehicle.imageUrl
+                }
+                alt={`${vehicle.year} ${vehicle.makeModel} ${activePhoto}`}
                 className="h-full w-full object-cover"
               />
               <div className="absolute left-3 top-3 flex items-center gap-1.5 sm:left-4 sm:top-4">
@@ -254,6 +259,26 @@ export function CarDetailClient({
                 <span className="rounded-full bg-[#141414] px-2.5 py-1 font-mono text-[10px] font-medium text-white sm:text-xs">
                   {vehicle.licensePlate}
                 </span>
+              </div>
+              <div className="absolute bottom-3 right-3 flex rounded-full border border-[#e7e5e0] bg-white/95 p-0.5 text-[11px] font-semibold shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setActivePhoto("exterior")}
+                  className={`rounded-full px-3 py-1 ${
+                    activePhoto === "exterior" ? "bg-[#141414] text-white" : "text-stone-600"
+                  }`}
+                >
+                  Exterior
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePhoto("interior")}
+                  className={`rounded-full px-3 py-1 ${
+                    activePhoto === "interior" ? "bg-[#141414] text-white" : "text-stone-600"
+                  }`}
+                >
+                  Interior
+                </button>
               </div>
             </div>
 

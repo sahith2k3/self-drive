@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
       pickupAt?: string;
       returnAt?: string;
       pickupType?: PickupType;
+      pickupHubLabel?: string;
       deliveryAddress?: string;
       pricingPlan?: PricingPlanType;
       mileagePlan?: MileagePlanId;
@@ -93,6 +94,12 @@ export async function POST(req: NextRequest) {
     const childSeat = Boolean(body.childSeat);
     const paymentMode: PaymentMode = body.paymentMode === "cod_deposit" ? "cod_deposit" : "online";
     const settings = getPlatformSettings();
+    if (paymentMode === "cod_deposit" && !settings.codEnabled) {
+      return NextResponse.json(
+        { error: "COD pre-booking deposit is currently disabled by Admin." },
+        { status: 400 }
+      );
+    }
 
     const price = calculateTripPrice({
       hourlyRate: vehicle.hourlyRate,
@@ -116,6 +123,7 @@ export async function POST(req: NextRequest) {
       pickupAt: body.pickupAt,
       returnAt: body.returnAt,
       pickupType,
+      pickupHubLabel: body.pickupHubLabel,
       deliveryAddress: body.deliveryAddress ?? "",
       pricingPlan,
       mileagePlan,

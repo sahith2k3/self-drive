@@ -4,9 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BarChart3,
+  CalendarOff,
   Check,
   CheckCircle2,
   Clock,
+  Download,
+  Edit3,
   FileCheck2,
   LogOut,
   Navigation,
@@ -14,11 +17,15 @@ import {
   RefreshCw,
   ShieldAlert,
   Store,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
 import { formatInr } from "@/lib/brand";
+import { LiveGpsMap } from "@/components/LiveGpsMap";
+import { TripPhotoGrid } from "@/components/TripPhotoGrid";
 import type {
+  BlockedSlot,
   BookingWithDetails,
   MasterData,
   Vehicle,
@@ -30,6 +37,7 @@ interface VendorOverview {
   vendor: Vendor;
   vehicles: Vehicle[];
   bookings: BookingWithDetails[];
+  blockedSlots: BlockedSlot[];
   masterData: MasterData;
   earnings: {
     completedTrips: number;
@@ -61,13 +69,40 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
 
   const [data, setData] = useState<VendorOverview | null>(null);
   const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState<"bookings" | "cars" | "add_car" | "gps" | "earnings">("bookings");
+  const [tab, setTab] = useState<
+    "bookings" | "cars" | "add_car" | "availability" | "gps" | "earnings"
+  >("bookings");
   const [banner, setBanner] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   // End trip verification inline state
   const [endVerifyId, setEndVerifyId] = useState<string | null>(null);
   const [endOdo, setEndOdo] = useState("");
+  const [startFuel, setStartFuel] = useState("100");
+  const [endFuel, setEndFuel] = useState("100");
+  const [finesCharge, setFinesCharge] = useState("0");
   const [damageCharge, setDamageCharge] = useState("0");
+
+  // Edit Car state
+  const [editingCarId, setEditingCarId] = useState<string | null>(null);
+  const [editHourly, setEditHourly] = useState("");
+  const [editDaily, setEditDaily] = useState("");
+  const [editWeekend, setEditWeekend] = useState("");
+  const [editOutstation, setEditOutstation] = useState("");
+  const [editPack, setEditPack] = useState("");
+  const [editKmLimit, setEditKmLimit] = useState("");
+  const [editExtraKm, setEditExtraKm] = useState("");
+
+  // Block Dates state
+  const [blkVehicleId, setBlkVehicleId] = useState("");
+  const [blkStart, setBlkStart] = useState("");
+  const [blkEnd, setBlkEnd] = useState("");
+  const [blkReason, setBlkReason] = useState<"maintenance" | "cleaning" | "owner_use">(
+    "maintenance"
+  );
+  const [blkNotes, setBlkNotes] = useState("");
+
+  // GPS History selection
+  const [selectedTrailBookingId, setSelectedTrailBookingId] = useState<string>("");
 
   // Add Car Form
   const [carModel, setCarModel] = useState("");
@@ -78,7 +113,15 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
   const [carCat, setCarCat] = useState<VehicleCategory>("SUV");
   const [carFuel, setCarFuel] = useState<Vehicle["fuelType"]>("Petrol");
   const [carDaily, setCarDaily] = useState("3200");
+  const [carWeekend, setCarWeekend] = useState("3600");
+  const [carOutstation, setCarOutstation] = useState("3700");
+  const [carPack8hr, setCarPack8hr] = useState("2100");
   const [carHourly, setCarHourly] = useState("420");
+  const [carKmLimit, setCarKmLimit] = useState("250");
+  const [carExtraKm, setCarExtraKm] = useState("12");
+  const [carDeposit, setCarDeposit] = useState("7500");
+  const [extImgPath, setExtImgPath] = useState("");
+  const [intImgPath, setIntImgPath] = useState("");
   const [rcPath, setRcPath] = useState("");
   const [insPath, setInsPath] = useState("");
   const [pucPath, setPucPath] = useState("");
@@ -93,10 +136,13 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
       }
       const json = (await res.json()) as VendorOverview;
       setData(json);
+      if (json.vehicles.length > 0 && !blkVehicleId) {
+        setBlkVehicleId(json.vehicles[0].id);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [blkVehicleId]);
 
   useEffect(() => {
     if (!authed) return;
@@ -108,7 +154,10 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
           return;
         }
         const json = (await res.json()) as VendorOverview;
-        if (active) setData(json);
+        if (active) {
+          setData(json);
+          if (json.vehicles.length > 0) setBlkVehicleId(json.vehicles[0].id);
+        }
       })
       .catch(() => {});
     return () => {
@@ -189,6 +238,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
     }
     setBanner({ type: "ok", text: okText });
     setEndVerifyId(null);
+    setEditingCarId(null);
     fetchOverview();
   }
 
@@ -207,7 +257,15 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
         category: carCat,
         fuelType: carFuel,
         baseDailyRate: Number(carDaily),
+        weekendDailyRate: Number(carWeekend),
+        outstationDailyRate: Number(carOutstation),
+        package8hrRate: Number(carPack8hr),
         hourlyRate: Number(carHourly),
+        kmLimitDaily: Number(carKmLimit),
+        extraKmRate: Number(carExtraKm),
+        securityDeposit: Number(carDeposit),
+        imageUrl: extImgPath || undefined,
+        interiorImageUrl: intImgPath || undefined,
         rcBookPath: rcPath,
         insurancePath: insPath,
         pucPath: pucPath,
@@ -226,6 +284,33 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
     setCarPlate("");
     setTab("cars");
     fetchOverview();
+  }
+
+  function downloadVendorCsv() {
+    if (!data) return;
+    const csv = [
+      ["Code", "Car", "Driver", "Status", "Rental", "Extras", "AdminComm", "Payable", "Settlement"].join(","),
+      ...data.bookings.map((b) =>
+        [
+          b.bookingCode,
+          `"${b.vehicle.makeModel}"`,
+          `"${b.customer.fullName}"`,
+          b.status,
+          b.rentalAmount,
+          b.extraKmCharge + b.lateFeeCharge + b.fuelDiffCharge + b.finesCharge + b.damageCharge,
+          b.adminCommissionAmount,
+          b.vendorPayableAmount,
+          b.settlementStatus,
+        ].join(",")
+      ),
+    ].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `own-cars-vendor-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   if (!authed) {
@@ -302,9 +387,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
               </form>
 
               <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf9f6] p-3 text-xs text-stone-600">
-                <div className="font-mono text-[11px]">
-                  vendor@owncars.in / vendor1234
-                </div>
+                <div className="font-mono text-[11px]">vendor@owncars.in / vendor1234</div>
                 <button
                   type="button"
                   onClick={() => {
@@ -423,6 +506,11 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
     );
   }
 
+  const trailCandidates =
+    data?.bookings.filter((b) => b.gpsHistory && b.gpsHistory.length > 0) ?? [];
+  const activeTrailBooking =
+    trailCandidates.find((b) => b.id === selectedTrailBookingId) ?? trailCandidates[0];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -444,7 +532,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
             )}
           </div>
           <p className="mt-0.5 text-xs text-stone-600 sm:text-sm">
-            {data?.vendor.ownerName} • {data?.vendor.city} • Platform Commission:{" "}
+            {data?.vendor.ownerName} • {data?.vendor.city} • Commission:{" "}
             {data?.vendor.commissionPercent}%
           </p>
         </div>
@@ -484,7 +572,6 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
         </div>
       )}
 
-      {/* Earnings KPI Strip */}
       {data && (
         <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5 sm:p-5">
@@ -514,14 +601,14 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
         </div>
       )}
 
-      {/* Tabs */}
       <div className="no-scrollbar -mx-4 mt-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {(
           [
             { id: "bookings", label: `Bookings & Trips (${data?.bookings.length ?? 0})` },
             { id: "cars", label: `My Cars (${data?.vehicles.length ?? 0})` },
-            { id: "add_car", label: "+ List New Car" },
-            { id: "gps", label: "Live GPS" },
+            { id: "add_car", label: "+ List Car" },
+            { id: "availability", label: "Block Dates" },
+            { id: "gps", label: "Live GPS & History" },
             { id: "earnings", label: "Earnings & Reports" },
           ] as const
         ).map((t) => (
@@ -540,7 +627,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
         ))}
       </div>
 
-      {/* Bookings & 4-Photo Start/End Verification */}
+      {/* Bookings & 4+4 Photo Verification */}
       {tab === "bookings" && data && (
         <div className="mt-4 space-y-4">
           {data.bookings.map((b) => (
@@ -558,9 +645,30 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                   <div className="mt-1 text-sm font-semibold text-[#141414]">
                     {b.vehicle.makeModel} ({b.vehicle.licensePlate})
                   </div>
-                  <div className="text-xs text-stone-500">
-                    Driver: {b.customer.fullName} • DL: {b.customer.licenseNumber} (
-                    {b.customer.kycStatus})
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                    <span>
+                      {b.customer.fullName} • DL: {b.customer.licenseNumber} ({b.customer.kycStatus})
+                    </span>
+                    {b.customer.licenseImagePath && (
+                      <a
+                        href={b.customer.licenseImagePath}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-md border border-[#e7e5e0] bg-[#faf9f6] px-2 py-0.5 font-semibold text-[#0f4c3a] hover:underline"
+                      >
+                        View DL
+                      </a>
+                    )}
+                    {b.customer.govtIdImagePath && (
+                      <a
+                        href={b.customer.govtIdImagePath}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-md border border-[#e7e5e0] bg-[#faf9f6] px-2 py-0.5 font-semibold text-[#0f4c3a] hover:underline"
+                      >
+                        View {b.customer.govtIdType}
+                      </a>
+                    )}
                   </div>
                 </div>
                 <div className="text-right">
@@ -574,16 +682,10 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
               </div>
 
               {b.startPhotos && (
-                <div className="mt-3 rounded-xl bg-emerald-50/70 px-3 py-2 text-xs text-[#0f4c3a]">
-                  ✓ 4 Start-Trip photos uploaded by renter{" "}
-                  {b.startTripApproved ? "(Trip Started)" : "(Ready for your start approval)"}
-                </div>
+                <TripPhotoGrid photos={b.startPhotos} title="Start-Trip Photos (4)" />
               )}
-
               {b.endPhotos && (
-                <div className="mt-2 rounded-xl bg-[#f4f2ee] px-3 py-2 text-xs text-[#141414]">
-                  ✓ 4 End-Trip photos uploaded — verify odometer &amp; damage to complete trip.
-                </div>
+                <TripPhotoGrid photos={b.endPhotos} title="End-Trip Photos (4)" />
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
@@ -648,15 +750,15 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                   href={`/trips/${b.bookingCode}`}
                   className="rounded-xl border border-[#e7e5e0] px-3.5 py-2 text-xs font-semibold text-stone-700"
                 >
-                  View Trip Pass
+                  Trip Pass
                 </Link>
               </div>
 
               {endVerifyId === b.id && (
-                <div className="mt-3 grid gap-3 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 text-xs sm:grid-cols-3">
+                <div className="mt-3 grid gap-3 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 text-xs sm:grid-cols-5">
                   <div>
                     <label className="font-semibold text-stone-700">
-                      End Odometer KM (Start: {b.startOdometerKm})
+                      End Odo (Start: {b.startOdometerKm})
                     </label>
                     <input
                       type="number"
@@ -666,13 +768,45 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                     />
                   </div>
                   <div>
-                    <label className="font-semibold text-stone-700">Damage Charge (₹)</label>
+                    <label className="font-semibold text-stone-700">Start Fuel %</label>
                     <input
                       type="number"
-                      value={damageCharge}
-                      onChange={(e) => setDamageCharge(e.target.value)}
+                      min={0}
+                      max={100}
+                      value={startFuel}
+                      onChange={(e) => setStartFuel(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
                     />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-stone-700">End Fuel %</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={endFuel}
+                      onChange={(e) => setEndFuel(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-stone-700">Fines / Damage (₹)</label>
+                    <div className="mt-1 flex gap-1.5">
+                      <input
+                        type="number"
+                        value={finesCharge}
+                        onChange={(e) => setFinesCharge(e.target.value)}
+                        placeholder="Fines"
+                        className="w-1/2 rounded-lg border border-[#e7e5e0] bg-white px-2 py-2"
+                      />
+                      <input
+                        type="number"
+                        value={damageCharge}
+                        onChange={(e) => setDamageCharge(e.target.value)}
+                        placeholder="Dmg"
+                        className="w-1/2 rounded-lg border border-[#e7e5e0] bg-white px-2 py-2"
+                      />
+                    </div>
                   </div>
                   <div className="flex items-end">
                     <button
@@ -683,9 +817,12 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                             action: "complete_end",
                             bookingId: b.id,
                             endOdometerKm: Number(endOdo),
+                            startFuelPercent: Number(startFuel),
+                            endFuelPercent: Number(endFuel),
+                            finesCharge: Number(finesCharge),
                             damageCharge: Number(damageCharge),
                           },
-                          "Trip completed & extra KM/late fees billed!"
+                          "Trip completed & extra KM, fuel, late fees & fines billed!"
                         )
                       }
                       className="w-full rounded-xl bg-[#0f4c3a] px-4 py-2 font-semibold text-white"
@@ -700,7 +837,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
         </div>
       )}
 
-      {/* My Cars */}
+      {/* My Cars (Edit + Delete + Toggle) */}
       {tab === "cars" && data && (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.vehicles.map((v) => (
@@ -725,29 +862,159 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
                   </span>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-[#e7e5e0] pt-3 text-xs">
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e7e5e0] pt-3 text-xs">
                 <span className="font-mono font-semibold">
                   {formatInr(v.hourlyRate)}/h • {formatInr(v.baseDailyRate)}/d
                 </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    runVendorPatch(
-                      { action: "toggle_car", vehicleId: v.id },
-                      "Vehicle availability toggled."
-                    )
-                  }
-                  className="rounded-lg border border-[#e7e5e0] px-2.5 py-1 font-semibold"
-                >
-                  {v.status === "active" ? "Deactivate" : "Activate"}
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editingCarId === v.id) {
+                        setEditingCarId(null);
+                      } else {
+                        setEditingCarId(v.id);
+                        setEditHourly(String(v.hourlyRate));
+                        setEditDaily(String(v.baseDailyRate));
+                        setEditWeekend(String(v.weekendDailyRate));
+                        setEditOutstation(String(v.outstationDailyRate));
+                        setEditPack(String(v.package8hrRate));
+                        setEditKmLimit(String(v.kmLimitDaily));
+                        setEditExtraKm(String(v.extraKmRate));
+                      }
+                    }}
+                    className="rounded-lg border border-[#e7e5e0] p-1.5 text-stone-700 hover:border-[#0f4c3a]"
+                    title="Edit rates"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runVendorPatch(
+                        { action: "toggle_car", vehicleId: v.id },
+                        "Vehicle status toggled."
+                      )
+                    }
+                    className="rounded-lg border border-[#e7e5e0] px-2.5 py-1 font-semibold"
+                  >
+                    {v.status === "active" ? "Pause" : "Activate"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runVendorPatch(
+                        { action: "delete_car", vehicleId: v.id },
+                        "Vehicle removed/retired."
+                      )
+                    }
+                    className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-700"
+                    title="Remove car"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
+
+              {editingCarId === v.id && (
+                <div className="mt-3 space-y-2 rounded-2xl bg-[#faf9f6] p-3 text-xs">
+                  <div className="grid grid-cols-2 gap-2">
+                    <label>
+                      Hourly ₹
+                      <input
+                        type="number"
+                        value={editHourly}
+                        onChange={(e) => setEditHourly(e.target.value)}
+                        className="mt-0.5 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                      />
+                    </label>
+                    <label>
+                      Daily ₹
+                      <input
+                        type="number"
+                        value={editDaily}
+                        onChange={(e) => setEditDaily(e.target.value)}
+                        className="mt-0.5 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                      />
+                    </label>
+                    <label>
+                      Weekend ₹
+                      <input
+                        type="number"
+                        value={editWeekend}
+                        onChange={(e) => setEditWeekend(e.target.value)}
+                        className="mt-0.5 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                      />
+                    </label>
+                    <label>
+                      Outstation ₹
+                      <input
+                        type="number"
+                        value={editOutstation}
+                        onChange={(e) => setEditOutstation(e.target.value)}
+                        className="mt-0.5 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                      />
+                    </label>
+                    <label>
+                      8h Pack ₹
+                      <input
+                        type="number"
+                        value={editPack}
+                        onChange={(e) => setEditPack(e.target.value)}
+                        className="mt-0.5 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                      />
+                    </label>
+                    <label>
+                      KM/Day / Extra ₹
+                      <div className="mt-0.5 flex gap-1">
+                        <input
+                          type="number"
+                          value={editKmLimit}
+                          onChange={(e) => setEditKmLimit(e.target.value)}
+                          className="w-1/2 rounded-lg border border-[#e7e5e0] bg-white px-1.5 py-1"
+                        />
+                        <input
+                          type="number"
+                          value={editExtraKm}
+                          onChange={(e) => setEditExtraKm(e.target.value)}
+                          className="w-1/2 rounded-lg border border-[#e7e5e0] bg-white px-1.5 py-1"
+                        />
+                      </div>
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      runVendorPatch(
+                        {
+                          action: "edit_car",
+                          vehicleId: v.id,
+                          carUpdates: {
+                            hourlyRate: Number(editHourly),
+                            baseDailyRate: Number(editDaily),
+                            weekendDailyRate: Number(editWeekend),
+                            outstationDailyRate: Number(editOutstation),
+                            package8hrRate: Number(editPack),
+                            kmLimitDaily: Number(editKmLimit),
+                            extraKmRate: Number(editExtraKm),
+                          },
+                        },
+                        "Car rates updated!"
+                      )
+                    }
+                    className="w-full rounded-xl bg-[#0f4c3a] py-2 font-semibold text-white"
+                  >
+                    Save Rates
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>
       )}
 
-      {/* List New Car with RC, Insurance, PUC */}
+      {/* List New Car */}
       {tab === "add_car" && data && (
         <form
           onSubmit={handleAddCar}
@@ -773,7 +1040,7 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
               type="text"
               value={carModel}
               onChange={(e) => setCarModel(e.target.value)}
-              placeholder="Model (e.g. Hyundai Verna)"
+              placeholder="Model (e.g. Hyundai Verna) *"
               className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
               required
             />
@@ -781,14 +1048,14 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
               type="text"
               value={carTrim}
               onChange={(e) => setCarTrim(e.target.value)}
-              placeholder="Trim (e.g. SX Turbo DCT)"
+              placeholder="Trim"
               className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
             />
             <input
               type="text"
               value={carPlate}
               onChange={(e) => setCarPlate(e.target.value)}
-              placeholder="Registration No. (KA-03-XX-9999) *"
+              placeholder="Plate (KA-03-XX-9999) *"
               className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 font-mono text-sm uppercase"
               required
             />
@@ -816,6 +1083,14 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
             </select>
             <input
               type="number"
+              value={carHourly}
+              onChange={(e) => setCarHourly(e.target.value)}
+              placeholder="Hourly Rate ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="number"
               value={carDaily}
               onChange={(e) => setCarDaily(e.target.value)}
               placeholder="Daily Rate ₹"
@@ -824,11 +1099,45 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
             />
             <input
               type="number"
-              value={carHourly}
-              onChange={(e) => setCarHourly(e.target.value)}
-              placeholder="Hourly Rate ₹"
+              value={carWeekend}
+              onChange={(e) => setCarWeekend(e.target.value)}
+              placeholder="Weekend Rate ₹"
               className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
-              required
+            />
+            <input
+              type="number"
+              value={carOutstation}
+              onChange={(e) => setCarOutstation(e.target.value)}
+              placeholder="Outstation Rate ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            />
+            <input
+              type="number"
+              value={carPack8hr}
+              onChange={(e) => setCarPack8hr(e.target.value)}
+              placeholder="8h Package Rate ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            />
+            <input
+              type="number"
+              value={carDeposit}
+              onChange={(e) => setCarDeposit(e.target.value)}
+              placeholder="Deposit ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            />
+            <input
+              type="number"
+              value={carKmLimit}
+              onChange={(e) => setCarKmLimit(e.target.value)}
+              placeholder="Daily KM Limit"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+            />
+            <input
+              type="number"
+              value={carExtraKm}
+              onChange={(e) => setCarExtraKm(e.target.value)}
+              placeholder="Extra KM Rate ₹"
+              className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
             />
             <input
               type="number"
@@ -839,7 +1148,27 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
+          <div className="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+              <Upload className="h-4 w-4 text-[#0f4c3a]" />
+              <span className="mt-1 font-semibold">{extImgPath ? "Ext OK" : "Exterior"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => uploadDoc(e.target.files?.[0], setExtImgPath)}
+              />
+            </label>
+            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+              <Upload className="h-4 w-4 text-[#0f4c3a]" />
+              <span className="mt-1 font-semibold">{intImgPath ? "Int OK" : "Interior"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => uploadDoc(e.target.files?.[0], setIntImgPath)}
+              />
+            </label>
             <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
               <FileCheck2 className="h-4 w-4 text-[#0f4c3a]" />
               <span className="mt-1 font-semibold">{rcPath ? "RC OK" : "RC Book"}</span>
@@ -878,99 +1207,271 @@ export function VendorPortalClient({ initialAuthed }: { initialAuthed: boolean }
         </form>
       )}
 
-      {/* GPS Tracking */}
-      {tab === "gps" && data && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.vehicles.map((v) => {
-            const activeTrip = data.bookings.find(
-              (b) => b.vehicleId === v.id && b.status === "active"
-            );
-            return (
-              <div key={v.id} className="rounded-2xl border border-[#e7e5e0] bg-white p-4 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-[#141414]">{v.makeModel}</span>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      activeTrip
-                        ? "bg-[#0f4c3a]/12 text-[#0f4c3a]"
-                        : "bg-stone-100 text-stone-600"
-                    }`}
-                  >
-                    <Navigation className="h-2.5 w-2.5" />
-                    {activeTrip ? "On Trip" : "At Hub"}
-                  </span>
-                </div>
-                <div className="mt-1 font-mono text-stone-500">{v.licensePlate}</div>
-                <div className="mt-3 rounded-xl bg-[#faf9f6] p-2.5 font-mono text-[11px] text-stone-700">
-                  Lat/Lng: {(activeTrip?.gpsLat ?? v.gpsLat).toFixed(4)},{" "}
-                  {(activeTrip?.gpsLng ?? v.gpsLng).toFixed(4)}
-                  <div>Odometer: {v.odometerKm} km</div>
-                </div>
+      {/* Vendor Availability / Block Dates */}
+      {tab === "availability" && data && (
+        <div className="mt-4 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+            <div className="flex items-center gap-2">
+              <CalendarOff className="h-4 w-4 text-[#0f4c3a]" />
+              <h2 className="text-base font-semibold text-[#141414]">
+                Block Dates on Your Cars
+              </h2>
+            </div>
+            <div className="mt-4 space-y-3 text-xs">
+              <select
+                value={blkVehicleId}
+                onChange={(e) => setBlkVehicleId(e.target.value)}
+                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5"
+              >
+                {data.vehicles.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.makeModel} ({v.licensePlate})
+                  </option>
+                ))}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="datetime-local"
+                  value={blkStart}
+                  onChange={(e) => setBlkStart(e.target.value)}
+                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                />
+                <input
+                  type="datetime-local"
+                  value={blkEnd}
+                  onChange={(e) => setBlkEnd(e.target.value)}
+                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                />
               </div>
-            );
-          })}
+              <select
+                value={blkReason}
+                onChange={(e) =>
+                  setBlkReason(e.target.value as "maintenance" | "cleaning" | "owner_use")
+                }
+                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+              >
+                <option value="maintenance">Servicing / Maintenance</option>
+                <option value="cleaning">Detailing / Cleaning</option>
+                <option value="owner_use">Personal Use</option>
+              </select>
+              <input
+                type="text"
+                value={blkNotes}
+                onChange={(e) => setBlkNotes(e.target.value)}
+                placeholder="Reason note..."
+                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!blkStart || !blkEnd) return;
+                  runVendorPatch(
+                    {
+                      action: "block_dates",
+                      vehicleId: blkVehicleId,
+                      startAt: new Date(blkStart).toISOString(),
+                      endAt: new Date(blkEnd).toISOString(),
+                      reason: blkReason,
+                      notes: blkNotes,
+                    },
+                    "Car dates blocked!"
+                  );
+                }}
+                className="rounded-xl bg-[#0f4c3a] px-4 py-2.5 font-semibold text-white"
+              >
+                Block Car Dates
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+            <h3 className="text-base font-semibold text-[#141414]">Active Blocked Slots</h3>
+            <div className="mt-3 space-y-2 text-xs">
+              {data.blockedSlots.length === 0 ? (
+                <p className="text-stone-500">No blocked windows on your cars.</p>
+              ) : (
+                data.blockedSlots.map((blk) => {
+                  const v = data.vehicles.find((x) => x.id === blk.vehicleId);
+                  return (
+                    <div
+                      key={blk.id}
+                      className="flex items-center justify-between rounded-xl bg-[#faf9f6] p-3"
+                    >
+                      <div>
+                        <div className="font-semibold text-[#141414]">
+                          {v?.makeModel} • {blk.reason.toUpperCase()}
+                        </div>
+                        <div className="text-stone-500">
+                          {new Date(blk.startAt).toLocaleDateString("en-IN")} →{" "}
+                          {new Date(blk.endAt).toLocaleDateString("en-IN")}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runVendorPatch(
+                            { action: "unblock_dates", blockId: blk.id },
+                            "Block removed."
+                          )
+                        }
+                        className="font-semibold text-rose-700"
+                      >
+                        Unblock
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Earnings & Reports */}
+      {/* GPS Live & Route History */}
+      {tab === "gps" && data && (
+        <div className="mt-4 space-y-4">
+          <LiveGpsMap
+            title="Your Fleet Live GPS Map"
+            pins={data.vehicles.map((v) => {
+              const active = data.bookings.find((b) => b.vehicleId === v.id && b.status === "active");
+              return {
+                id: v.id,
+                label: v.makeModel,
+                plate: v.licensePlate,
+                lat: active?.gpsLat ?? v.gpsLat,
+                lng: active?.gpsLng ?? v.gpsLng,
+                active: Boolean(active),
+              };
+            })}
+          />
+
+          {activeTrailBooking && (
+            <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#141414]">
+                  <Navigation className="h-4 w-4 text-[#0f4c3a]" />
+                  Trip GPS History (Dispute Resolution)
+                </span>
+                <select
+                  value={activeTrailBooking.id}
+                  onChange={(e) => setSelectedTrailBookingId(e.target.value)}
+                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-1.5 font-mono"
+                >
+                  {trailCandidates.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.bookingCode} — {b.vehicle.makeModel}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <LiveGpsMap
+                trail={activeTrailBooking.gpsHistory}
+                title={`Route History: ${activeTrailBooking.bookingCode}`}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Earnings & Car Usage Reports */}
       {tab === "earnings" && data && (
-        <div className="mt-4 rounded-3xl border border-[#e7e5e0] bg-white p-5">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-[#0f4c3a]" />
-            <h2 className="text-base font-semibold text-[#141414]">
-              Vendor Settlement &amp; Car Usage Report
-            </h2>
+        <div className="mt-4 space-y-5">
+          {/* Car Usage Breakdown */}
+          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-[#0f4c3a]" />
+                <h2 className="text-base font-semibold text-[#141414]">
+                  Car Usage &amp; Revenue Report
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={downloadVendorCsv}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#141414] px-3.5 py-2 text-xs font-semibold text-white"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {data.vehicles.map((v) => {
+                const vBookings = data.bookings.filter((b) => b.vehicleId === v.id && b.status !== "cancelled");
+                const vRev = vBookings.reduce((s, b) => s + b.vendorPayableAmount, 0);
+                return (
+                  <div key={v.id} className="rounded-2xl bg-[#faf9f6] p-3.5 text-xs">
+                    <div className="font-semibold text-[#141414]">{v.makeModel}</div>
+                    <div className="font-mono text-[11px] text-stone-500">
+                      {vBookings.length} bookings • {v.tripCount} total trips
+                    </div>
+                    <div className="mt-1 font-mono text-sm font-bold text-[#0f4c3a]">
+                      {formatInr(vRev)} net
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#e7e5e0] text-stone-500">
-                  <th className="py-2 font-semibold">Booking</th>
-                  <th className="py-2 font-semibold">Car</th>
-                  <th className="py-2 font-semibold">Gross</th>
-                  <th className="py-2 font-semibold">Admin Comm.</th>
-                  <th className="py-2 font-semibold">Your Payable</th>
-                  <th className="py-2 font-semibold">Settlement</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#e7e5e0]">
-                {data.bookings
-                  .filter((b) => b.status === "completed")
-                  .map((b) => (
-                    <tr key={b.id}>
-                      <td className="py-3 font-mono font-semibold">{b.bookingCode}</td>
-                      <td className="py-3">{b.vehicle.makeModel}</td>
-                      <td className="py-3 font-mono">{formatInr(b.rentalAmount + b.extraKmCharge)}</td>
-                      <td className="py-3 font-mono text-stone-500">
-                        −{formatInr(b.adminCommissionAmount)} ({b.commissionPercent}%)
-                      </td>
-                      <td className="py-3 font-mono font-bold text-[#0f4c3a]">
-                        {formatInr(b.vendorPayableAmount)}
-                      </td>
-                      <td className="py-3">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
-                            b.settlementStatus === "settled"
-                              ? "bg-emerald-100 text-[#0f4c3a]"
-                              : "bg-amber-100 text-amber-900"
-                          }`}
-                        >
-                          {b.settlementStatus === "settled" ? (
-                            <span className="inline-flex items-center gap-1">
-                              <CheckCircle2 className="h-3 w-3" /> Paid
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="h-3 w-3" /> Pending
-                            </span>
+          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+            <h3 className="text-base font-semibold text-[#141414]">
+              Weekly / Monthly Settlement Ledger
+            </h3>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#e7e5e0] text-stone-500">
+                    <th className="py-2 font-semibold">Booking</th>
+                    <th className="py-2 font-semibold">Car</th>
+                    <th className="py-2 font-semibold">Gross</th>
+                    <th className="py-2 font-semibold">Admin Comm.</th>
+                    <th className="py-2 font-semibold">Your Payable</th>
+                    <th className="py-2 font-semibold">Settlement</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e7e5e0]">
+                  {data.bookings
+                    .filter((b) => b.status === "completed")
+                    .map((b) => (
+                      <tr key={b.id}>
+                        <td className="py-3 font-mono font-semibold">{b.bookingCode}</td>
+                        <td className="py-3">{b.vehicle.makeModel}</td>
+                        <td className="py-3 font-mono">
+                          {formatInr(
+                            b.rentalAmount + b.extraKmCharge + b.lateFeeCharge + b.fuelDiffCharge + b.finesCharge + b.damageCharge
                           )}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="py-3 font-mono text-stone-500">
+                          −{formatInr(b.adminCommissionAmount)} ({b.commissionPercent}%)
+                        </td>
+                        <td className="py-3 font-mono font-bold text-[#0f4c3a]">
+                          {formatInr(b.vendorPayableAmount)}
+                        </td>
+                        <td className="py-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                              b.settlementStatus === "settled"
+                                ? "bg-emerald-100 text-[#0f4c3a]"
+                                : "bg-amber-100 text-amber-900"
+                            }`}
+                          >
+                            {b.settlementStatus === "settled" ? (
+                              <span className="inline-flex items-center gap-1">
+                                <CheckCircle2 className="h-3 w-3" /> Paid
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="h-3 w-3" /> Pending
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

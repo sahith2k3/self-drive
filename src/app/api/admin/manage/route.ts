@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   addMasterItem,
+  adjustBookingExtraCharges,
   approveTripStart,
   completeTripEndSettlement,
   createVehicleListing,
+  deleteOrRetireVehicle,
+  markCodCollected,
   removeMasterItem,
   settleVendorBooking,
   updateCustomerAdmin,
@@ -18,6 +21,7 @@ import type {
   PlatformSettings,
   Vehicle,
   VehicleCategory,
+  VehicleStatus,
 } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -35,13 +39,41 @@ export async function POST(req: NextRequest) {
     canManagePricing?: boolean;
     vehicleId?: string;
     approvalStatus?: ApprovalStatus;
+    carUpdates?: {
+      status?: VehicleStatus;
+      makeModel?: string;
+      trim?: string;
+      city?: string;
+      brand?: string;
+      category?: VehicleCategory;
+      hourlyRate?: number;
+      baseDailyRate?: number;
+      weekendDailyRate?: number;
+      outstationDailyRate?: number;
+      package8hrRate?: number;
+      kmLimitDaily?: number;
+      extraKmRate?: number;
+      securityDeposit?: number;
+      rcBookPath?: string;
+      insurancePath?: string;
+      pucPath?: string;
+      imageUrl?: string;
+      interiorImageUrl?: string;
+    };
     bookingId?: string;
     startOdometerKm?: number;
     endOdometerKm?: number;
+    startFuelPercent?: number;
+    endFuelPercent?: number;
+    extraKmCharge?: number;
+    lateFeeCharge?: number;
     damageCharge?: number;
+    finesCharge?: number;
+    fuelDiffCharge?: number;
+    allowWithoutPhotos?: boolean;
     notes?: string;
     settings?: Partial<PlatformSettings>;
-    masterKind?: "city" | "brand" | "category" | "fuel";
+    masterKind?: "city" | "brand" | "model" | "category" | "fuel";
     masterValue?: string;
     newCar?: {
       vendorId?: string;
@@ -59,7 +91,16 @@ export async function POST(req: NextRequest) {
       hourlyRate?: number;
       baseDailyRate: number;
       weekendDailyRate?: number;
+      outstationDailyRate?: number;
+      package8hrRate?: number;
+      kmLimitDaily?: number;
+      extraKmRate?: number;
       securityDeposit?: number;
+      rcBookPath?: string;
+      insurancePath?: string;
+      pucPath?: string;
+      imageUrl?: string;
+      interiorImageUrl?: string;
     };
   };
 
@@ -77,7 +118,8 @@ export async function POST(req: NextRequest) {
     }
 
     case "approve_vendor":
-    case "set_vendor_commission": {
+    case "set_vendor_commission":
+    case "set_vendor_permissions": {
       if (!body.vendorId) {
         return NextResponse.json({ error: "vendorId required" }, { status: 400 });
       }
@@ -102,6 +144,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ vehicle });
     }
 
+    case "edit_car": {
+      if (!body.vehicleId) {
+        return NextResponse.json({ error: "vehicleId required" }, { status: 400 });
+      }
+      const vehicle = updateVehicleAdmin(body.vehicleId, body.carUpdates || {});
+      return NextResponse.json({ vehicle });
+    }
+
+    case "delete_car": {
+      if (!body.vehicleId) {
+        return NextResponse.json({ error: "vehicleId required" }, { status: 400 });
+      }
+      const res = deleteOrRetireVehicle(body.vehicleId);
+      if (!res.ok) return NextResponse.json({ error: res.error }, { status: 409 });
+      return NextResponse.json({ deleted: true, mode: res.mode });
+    }
+
     case "add_car": {
       if (!body.newCar?.makeModel || !body.newCar.licensePlate || !body.newCar.baseDailyRate) {
         return NextResponse.json({ error: "Missing newCar fields" }, { status: 400 });
@@ -123,11 +182,16 @@ export async function POST(req: NextRequest) {
         hourlyRate: Number(c.hourlyRate || Math.round(c.baseDailyRate / 8)),
         baseDailyRate: Number(c.baseDailyRate),
         weekendDailyRate: Number(c.weekendDailyRate || Math.round(c.baseDailyRate * 1.15)),
-        outstationDailyRate: Math.round(c.baseDailyRate * 1.15),
-        package8hrRate: Math.round(c.baseDailyRate * 0.65),
-        kmLimitDaily: 250,
-        extraKmRate: 12,
+        outstationDailyRate: Number(c.outstationDailyRate || Math.round(c.baseDailyRate * 1.15)),
+        package8hrRate: Number(c.package8hrRate || Math.round(c.baseDailyRate * 0.65)),
+        kmLimitDaily: Number(c.kmLimitDaily || 250),
+        extraKmRate: Number(c.extraKmRate || 12),
         securityDeposit: Number(c.securityDeposit || 7500),
+        rcBookPath: c.rcBookPath,
+        insurancePath: c.insurancePath,
+        pucPath: c.pucPath,
+        imageUrl: c.imageUrl,
+        interiorImageUrl: c.interiorImageUrl,
         approvalStatus: "approved",
       });
       if (!res.ok) return NextResponse.json({ error: res.error }, { status: 409 });
@@ -136,7 +200,11 @@ export async function POST(req: NextRequest) {
 
     case "approve_trip_start": {
       if (!body.bookingId) return NextResponse.json({ error: "bookingId required" }, { status: 400 });
-      const res = approveTripStart(body.bookingId, body.startOdometerKm);
+      const res = approveTripStart(
+        body.bookingId,
+        body.startOdometerKm,
+        Boolean(body.allowWithoutPhotos)
+      );
       if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
       return NextResponse.json({ booking: res.booking });
     }
@@ -146,11 +214,33 @@ export async function POST(req: NextRequest) {
       const res = completeTripEndSettlement({
         bookingId: body.bookingId,
         endOdometerKm: Number(body.endOdometerKm || 0),
+        startFuelPercent: body.startFuelPercent ?? 100,
+        endFuelPercent: body.endFuelPercent ?? 100,
         damageCharge: Number(body.damageCharge || 0),
+        finesCharge: Number(body.finesCharge || 0),
         notes: body.notes,
       });
       if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
       return NextResponse.json({ booking: res.booking });
+    }
+
+    case "adjust_charges": {
+      if (!body.bookingId) return NextResponse.json({ error: "bookingId required" }, { status: 400 });
+      const booking = adjustBookingExtraCharges({
+        bookingId: body.bookingId,
+        extraKmCharge: Number(body.extraKmCharge || 0),
+        lateFeeCharge: Number(body.lateFeeCharge || 0),
+        damageCharge: Number(body.damageCharge || 0),
+        finesCharge: Number(body.finesCharge || 0),
+        fuelDiffCharge: Number(body.fuelDiffCharge || 0),
+      });
+      return NextResponse.json({ booking });
+    }
+
+    case "mark_cod_collected": {
+      if (!body.bookingId) return NextResponse.json({ error: "bookingId required" }, { status: 400 });
+      const booking = markCodCollected(body.bookingId);
+      return NextResponse.json({ booking });
     }
 
     case "settle_vendor_booking": {

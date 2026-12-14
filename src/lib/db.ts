@@ -10,6 +10,7 @@ import type {
   BookingStatus,
   BookingWithDetails,
   Customer,
+  GpsBreadcrumb,
   Inspection,
   KycStatus,
   MasterData,
@@ -269,6 +270,14 @@ function initSchema(db: DatabaseSync) {
   ensureColumn(db, "bookings", "gps_lat", "REAL NOT NULL DEFAULT 12.9716");
   ensureColumn(db, "bookings", "gps_lng", "REAL NOT NULL DEFAULT 77.6412");
   ensureColumn(db, "bookings", "gps_distance_km", "REAL NOT NULL DEFAULT 0");
+  ensureColumn(db, "bookings", "fines_charge", "REAL NOT NULL DEFAULT 0");
+  ensureColumn(db, "bookings", "fuel_diff_charge", "REAL NOT NULL DEFAULT 0");
+  ensureColumn(db, "bookings", "pickup_hub_label", "TEXT NOT NULL DEFAULT 'Indiranagar 100ft Hub'");
+  ensureColumn(db, "bookings", "gps_history_json", "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(db, "bookings", "cod_collected", "INTEGER NOT NULL DEFAULT 0");
+
+  ensureColumn(db, "platform_settings", "cod_enabled", "INTEGER NOT NULL DEFAULT 1");
+  ensureColumn(db, "platform_settings", "fuel_diff_rate_per_percent", "REAL NOT NULL DEFAULT 60");
 
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_bookings_vehicle_window
@@ -322,6 +331,16 @@ function seedIfEmpty(db: DatabaseSync) {
       ["brand", "Volkswagen"],
       ["brand", "Kia"],
       ["brand", "BMW"],
+      ["model", "Thar Roxx"],
+      ["model", "Innova Hycross"],
+      ["model", "Nexon.ev"],
+      ["model", "Creta"],
+      ["model", "Jimny"],
+      ["model", "City e:HEV"],
+      ["model", "Virtus"],
+      ["model", "Seltos"],
+      ["model", "Swift"],
+      ["model", "X1"],
       ["category", "SUV"],
       ["category", "Sedan"],
       ["category", "Hatchback"],
@@ -1140,7 +1159,7 @@ function mapVehicle(row: Record<string, unknown>): Vehicle {
     insurancePath: String(row.insurance_path || ""),
     pucPath: String(row.puc_path || ""),
     imageUrl: String(row.image_url),
-    interiorImageUrl: String(row.interior_image_url || ""),
+    interiorImageUrl: String(row.interior_image_url || "/cars/interior-preview.svg"),
     tagline: String(row.tagline),
     highlights: JSON.parse(String(row.highlights_json || "[]")) as string[],
     gpsLat: Number(row.gps_lat ?? 12.9716),
@@ -1190,6 +1209,7 @@ function mapBooking(row: Record<string, unknown>): Booking {
     returnAt: String(row.return_at),
     pickupType: row.pickup_type as PickupType,
     deliveryAddress: String(row.delivery_address ?? ""),
+    pickupHubLabel: String(row.pickup_hub_label || "Indiranagar 100ft Hub"),
     pricingPlan: (row.pricing_plan as PricingPlanType) ?? "daily",
     mileagePlan: row.mileage_plan as MileagePlanId,
     protectionTier: row.protection_tier as ProtectionTierId,
@@ -1197,6 +1217,7 @@ function mapBooking(row: Record<string, unknown>): Booking {
     rentalAmount: Number(row.rental_amount),
     depositAmount: Number(row.deposit_amount),
     paymentMode: (row.payment_mode as PaymentMode) ?? "online",
+    codCollected: Boolean(row.cod_collected),
     paymentMethod: row.payment_method as Booking["paymentMethod"],
     paymentStatus: row.payment_status as Booking["paymentStatus"],
     status: row.status as BookingStatus,
@@ -1210,6 +1231,8 @@ function mapBooking(row: Record<string, unknown>): Booking {
     extraKmCharge: Number(row.extra_km_charge ?? 0),
     lateFeeCharge: Number(row.late_fee_charge ?? 0),
     damageCharge: Number(row.damage_charge ?? 0),
+    finesCharge: Number(row.fines_charge ?? 0),
+    fuelDiffCharge: Number(row.fuel_diff_charge ?? 0),
     extendedHours: Number(row.extended_hours ?? 0),
     extensionCharge: Number(row.extension_charge ?? 0),
     dueAmount: Number(row.due_amount ?? 0),
@@ -1221,6 +1244,22 @@ function mapBooking(row: Record<string, unknown>): Booking {
     gpsLat: Number(row.gps_lat ?? 12.9716),
     gpsLng: Number(row.gps_lng ?? 77.6412),
     gpsDistanceKm: Number(row.gps_distance_km ?? 0),
+    gpsHistory: (() => {
+      try {
+        const parsed = JSON.parse(String(row.gps_history_json || "[]")) as GpsBreadcrumb[];
+        if (parsed.length > 0) return parsed;
+      } catch {
+        // fallback below
+      }
+      if (row.status === "active" || row.status === "completed") {
+        return [
+          { lat: 12.9784, lng: 77.6408, timestamp: String(row.pickup_at), speedKmh: 0, label: "Hub Handover" },
+          { lat: 12.9612, lng: 77.6387, timestamp: String(row.pickup_at), speedKmh: 42, label: "Domlur Flyover" },
+          { lat: Number(row.gps_lat ?? 12.9352), lng: Number(row.gps_lng ?? 77.6245), timestamp: String(row.created_at), speedKmh: 36, label: "Live Ping" },
+        ];
+      }
+      return [];
+    })(),
     createdAt: String(row.created_at),
   };
 }
@@ -1261,6 +1300,8 @@ export function getPlatformSettings(): PlatformSettings {
     defaultLateFeePerHour: Number(row?.default_late_fee_per_hour ?? 250),
     defaultDeliveryFee: Number(row?.default_delivery_fee ?? 499),
     damagePenaltyMin: Number(row?.damage_penalty_min ?? 1500),
+    codEnabled: row?.cod_enabled === undefined ? true : Boolean(row.cod_enabled),
+    fuelDiffRatePerPercent: Number(row?.fuel_diff_rate_per_percent ?? 60),
   };
 }
 
@@ -1270,14 +1311,17 @@ export function updatePlatformSettings(updates: Partial<PlatformSettings>): Plat
   db.prepare(`
     UPDATE platform_settings
     SET global_commission_percent = ?, default_extra_km_rate = ?,
-        default_late_fee_per_hour = ?, default_delivery_fee = ?, damage_penalty_min = ?
+        default_late_fee_per_hour = ?, default_delivery_fee = ?, damage_penalty_min = ?,
+        cod_enabled = ?, fuel_diff_rate_per_percent = ?
     WHERE id = 1
   `).run(
     updates.globalCommissionPercent ?? curr.globalCommissionPercent,
     updates.defaultExtraKmRate ?? curr.defaultExtraKmRate,
     updates.defaultLateFeePerHour ?? curr.defaultLateFeePerHour,
     updates.defaultDeliveryFee ?? curr.defaultDeliveryFee,
-    updates.damagePenaltyMin ?? curr.damagePenaltyMin
+    updates.damagePenaltyMin ?? curr.damagePenaltyMin,
+    updates.codEnabled !== undefined ? (updates.codEnabled ? 1 : 0) : curr.codEnabled ? 1 : 0,
+    updates.fuelDiffRatePerPercent ?? curr.fuelDiffRatePerPercent
   );
   return getPlatformSettings();
 }
@@ -1288,12 +1332,16 @@ export function getMasterData(): MasterData {
   return {
     cities: rows.filter((r) => r.kind === "city").map((r) => String(r.value)),
     brands: rows.filter((r) => r.kind === "brand").map((r) => String(r.value)),
+    models: rows.filter((r) => r.kind === "model").map((r) => String(r.value)),
     categories: rows.filter((r) => r.kind === "category").map((r) => String(r.value)) as VehicleCategory[],
     fuelTypes: rows.filter((r) => r.kind === "fuel").map((r) => String(r.value)) as Vehicle["fuelType"][],
   };
 }
 
-export function addMasterItem(kind: "city" | "brand" | "category" | "fuel", value: string) {
+export function addMasterItem(
+  kind: "city" | "brand" | "model" | "category" | "fuel",
+  value: string
+) {
   const db = getDb();
   const id = `mst-${crypto.randomUUID().slice(0, 8)}`;
   db.prepare("INSERT OR IGNORE INTO master_data (id, kind, value) VALUES (?, ?, ?)").run(
@@ -1509,6 +1557,7 @@ export function listVehicles(options?: { includeUnapproved?: boolean; vendorId?:
 
   if (!options?.includeUnapproved) {
     whereParts.push("v.approval_status = 'approved'");
+    whereParts.push("v.status != 'retired'");
   }
   if (options?.vendorId) {
     whereParts.push("v.vendor_id = ?");
@@ -1580,6 +1629,7 @@ export function createVehicleListing(input: {
   insurancePath?: string;
   pucPath?: string;
   imageUrl?: string;
+  interiorImageUrl?: string;
   tagline?: string;
   highlights?: string[];
   approvalStatus?: ApprovalStatus;
@@ -1600,7 +1650,7 @@ export function createVehicleListing(input: {
         security_deposit, turnaround_buffer_mins, approval_status, status,
         rc_book_path, insurance_path, puc_path, image_url, interior_image_url, tagline,
         highlights_json, gps_lat, gps_lng, odometer_km, rating, trip_count
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 120, ?, 'active', ?, ?, ?, ?, '', ?, ?, 12.9716, 77.6412, 5000, 5.0, 0)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 120, ?, 'active', ?, ?, ?, ?, ?, ?, ?, 12.9716, 77.6412, 5000, 5.0, 0)
     `).run(
       id,
       input.vendorId,
@@ -1630,6 +1680,7 @@ export function createVehicleListing(input: {
       input.insurancePath || "/demo-kyc-id.svg",
       input.pucPath || "/demo-kyc-id.svg",
       input.imageUrl || "/cars/hyundai-creta.png",
+      input.interiorImageUrl || "/cars/interior-preview.svg",
       input.tagline || `${input.year} ${input.makeModel} ready for self-drive.`,
       JSON.stringify(input.highlights ?? ["AC", "FASTag", "GPS Tracked"])
     );
@@ -1647,13 +1698,28 @@ export function updateVehicleAdmin(
   updates: {
     status?: VehicleStatus;
     approvalStatus?: ApprovalStatus;
+    makeModel?: string;
+    trim?: string;
+    city?: string;
+    brand?: string;
+    category?: VehicleCategory;
+    transmission?: Vehicle["transmission"];
+    fuelType?: Vehicle["fuelType"];
+    seats?: number;
     hourlyRate?: number;
     baseDailyRate?: number;
     weekendDailyRate?: number;
     outstationDailyRate?: number;
     package8hrRate?: number;
+    kmLimitDaily?: number;
+    extraKmRate?: number;
     securityDeposit?: number;
     turnaroundBufferMins?: number;
+    rcBookPath?: string;
+    insurancePath?: string;
+    pucPath?: string;
+    imageUrl?: string;
+    interiorImageUrl?: string;
   }
 ): Vehicle | null {
   const db = getDb();
@@ -1662,24 +1728,74 @@ export function updateVehicleAdmin(
 
   db.prepare(`
     UPDATE vehicles
-    SET status = ?, approval_status = ?, hourly_rate = ?, base_daily_rate = ?,
-        weekend_daily_rate = ?, outstation_daily_rate = ?, package_8hr_rate = ?,
-        security_deposit = ?, turnaround_buffer_mins = ?
+    SET status = ?, approval_status = ?, make_model = ?, trim = ?, city = ?, brand = ?,
+        category = ?, transmission = ?, fuel_type = ?, seats = ?,
+        hourly_rate = ?, base_daily_rate = ?, weekend_daily_rate = ?, outstation_daily_rate = ?,
+        package_8hr_rate = ?, km_limit_daily = ?, extra_km_rate = ?,
+        security_deposit = ?, turnaround_buffer_mins = ?,
+        rc_book_path = ?, insurance_path = ?, puc_path = ?,
+        image_url = ?, interior_image_url = ?
     WHERE id = ?
   `).run(
     updates.status ?? current.status,
     updates.approvalStatus ?? current.approvalStatus,
+    updates.makeModel ?? current.makeModel,
+    updates.trim ?? current.trim,
+    updates.city ?? current.city,
+    updates.brand ?? current.brand,
+    updates.category ?? current.category,
+    updates.transmission ?? current.transmission,
+    updates.fuelType ?? current.fuelType,
+    updates.seats ?? current.seats,
     updates.hourlyRate ?? current.hourlyRate,
     updates.baseDailyRate ?? current.baseDailyRate,
     updates.weekendDailyRate ?? current.weekendDailyRate,
     updates.outstationDailyRate ?? current.outstationDailyRate,
     updates.package8hrRate ?? current.package8hrRate,
+    updates.kmLimitDaily ?? current.kmLimitDaily,
+    updates.extraKmRate ?? current.extraKmRate,
     updates.securityDeposit ?? current.securityDeposit,
     updates.turnaroundBufferMins ?? current.turnaroundBufferMins,
+    updates.rcBookPath || current.rcBookPath,
+    updates.insurancePath || current.insurancePath,
+    updates.pucPath || current.pucPath,
+    updates.imageUrl || current.imageUrl,
+    updates.interiorImageUrl || current.interiorImageUrl,
     vehicleId
   );
 
   return getVehicleById(vehicleId);
+}
+
+export function deleteOrRetireVehicle(
+  vehicleId: string
+): { ok: true; mode: "deleted" | "retired" } | { ok: false; error: string } {
+  const db = getDb();
+  const active = db
+    .prepare(
+      `SELECT COUNT(*) as cnt FROM bookings
+       WHERE vehicle_id = ? AND status IN ('pending_hold', 'pending_approval', 'confirmed', 'active')`
+    )
+    .get(vehicleId) as { cnt: number };
+
+  if (active && active.cnt > 0) {
+    return { ok: false, error: "Cannot remove a vehicle with upcoming or active bookings." };
+  }
+
+  const total = db
+    .prepare("SELECT COUNT(*) as cnt FROM bookings WHERE vehicle_id = ?")
+    .get(vehicleId) as { cnt: number };
+
+  if (total && total.cnt > 0) {
+    db.prepare("UPDATE vehicles SET status = 'retired', approval_status = 'rejected' WHERE id = ?").run(
+      vehicleId
+    );
+    return { ok: true, mode: "retired" };
+  }
+
+  db.prepare("DELETE FROM blocked_slots WHERE vehicle_id = ?").run(vehicleId);
+  db.prepare("DELETE FROM vehicles WHERE id = ?").run(vehicleId);
+  return { ok: true, mode: "deleted" };
 }
 
 // --- Availability & Bookings ---
@@ -1791,6 +1907,7 @@ export interface CreateBookingPayload {
   pickupAt: string;
   returnAt: string;
   pickupType: PickupType;
+  pickupHubLabel?: string;
   deliveryAddress: string;
   pricingPlan?: PricingPlanType;
   mileagePlan: MileagePlanId;
@@ -1904,11 +2021,11 @@ export function createBookingAtomic(
     db.prepare(`
       INSERT INTO bookings (
         id, booking_code, vehicle_id, vendor_id, customer_id, city, pickup_at, return_at,
-        pickup_type, delivery_address, pricing_plan, mileage_plan, protection_tier, child_seat,
+        pickup_type, pickup_hub_label, delivery_address, pricing_plan, mileage_plan, protection_tier, child_seat,
         rental_amount, deposit_amount, payment_mode, payment_method, payment_status, status,
         source, notes, start_odometer_km, commission_percent, admin_commission_amount,
         vendor_payable_amount, gps_lat, gps_lng, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       bookingId,
       bookingCode,
@@ -1919,6 +2036,7 @@ export function createBookingAtomic(
       payload.pickupAt,
       payload.returnAt,
       payload.pickupType,
+      payload.pickupHubLabel || "Indiranagar 100ft Hub",
       payload.deliveryAddress.trim(),
       payload.pricingPlan ?? "daily",
       payload.mileagePlan,
@@ -2075,18 +2193,48 @@ export function submitTripStartPhotos(
 
 export function approveTripStart(
   bookingId: string,
-  startOdometerKm?: number
+  startOdometerKm?: number,
+  allowWithoutPhotos = false
 ): { ok: true; booking: BookingWithDetails } | { ok: false; error: string } {
   const db = getDb();
   const b = getBookingById(bookingId);
   if (!b) return { ok: false, error: "Booking not found." };
+  if (!allowWithoutPhotos && b.source === "web" && !b.startPhotos) {
+    return {
+      ok: false,
+      error: "Customer must upload the 4 mandatory start-trip photos before starting the trip.",
+    };
+  }
   const odo = startOdometerKm ?? (b.startOdometerKm || b.vehicle.odometerKm);
+  const nowIso = new Date().toISOString();
+  const initialTrail: GpsBreadcrumb[] = [
+    {
+      lat: b.vehicle.gpsLat,
+      lng: b.vehicle.gpsLng,
+      timestamp: nowIso,
+      speedKmh: 0,
+      label: "Handover Start",
+    },
+    {
+      lat: b.vehicle.gpsLat + 0.004,
+      lng: b.vehicle.gpsLng + 0.003,
+      timestamp: nowIso,
+      speedKmh: 34,
+      label: "GPS Activated",
+    },
+  ];
   db.prepare(`
     UPDATE bookings
     SET status = 'active', start_trip_approved = 1, start_odometer_km = ?,
-        gps_lat = ?, gps_lng = ?, gps_distance_km = 1.2
+        gps_lat = ?, gps_lng = ?, gps_distance_km = 1.2, gps_history_json = ?
     WHERE id = ?
-  `).run(odo, b.vehicle.gpsLat + 0.004, b.vehicle.gpsLng + 0.003, b.id);
+  `).run(
+    odo,
+    b.vehicle.gpsLat + 0.004,
+    b.vehicle.gpsLng + 0.003,
+    JSON.stringify(initialTrail),
+    b.id
+  );
   return { ok: true, booking: getBookingById(bookingId)! };
 }
 
@@ -2160,7 +2308,10 @@ export function completeTripEndSettlement(input: {
   bookingId: string;
   endOdometerKm: number;
   actualReturnAt?: string;
+  startFuelPercent?: number;
+  endFuelPercent?: number;
   damageCharge?: number;
+  finesCharge?: number;
   notes?: string;
 }): { ok: true; booking: BookingWithDetails } | { ok: false; error: string } {
   const db = getDb();
@@ -2188,21 +2339,39 @@ export function completeTripEndSettlement(input: {
     actualReturnAt: input.actualReturnAt || new Date().toISOString(),
     lateFeePerHour: settings.defaultLateFeePerHour,
     mileagePlan: b.mileagePlan,
+    startFuelPercent: input.startFuelPercent ?? 100,
+    endFuelPercent: input.endFuelPercent ?? 100,
+    fuelDiffRatePerPercent: settings.fuelDiffRatePerPercent,
   });
 
   const damage = Math.max(0, input.damageCharge ?? 0);
-  const newExtrasTotal = calc.extraKmCharge + calc.lateFeeCharge + damage;
+  const fines = Math.max(0, input.finesCharge ?? 0);
+  const newExtrasTotal =
+    calc.extraKmCharge + calc.lateFeeCharge + calc.fuelDiffCharge + damage + fines;
   const updatedDue = b.dueAmount + newExtrasTotal;
   const totalRevenue = b.rentalAmount + newExtrasTotal;
   const newComm = Math.round((totalRevenue * b.commissionPercent) / 100);
   const newPayable = totalRevenue - newComm;
 
+  const endTrail: GpsBreadcrumb[] = [
+    ...b.gpsHistory,
+    {
+      lat: b.vehicle.gpsLat,
+      lng: b.vehicle.gpsLng,
+      timestamp: new Date().toISOString(),
+      speedKmh: 0,
+      label: "Trip Returned",
+    },
+  ];
+
   db.prepare(`
     UPDATE bookings
     SET status = 'completed', end_odometer_km = ?, gps_distance_km = ?,
         extra_km_charge = ?, late_fee_charge = ?, damage_charge = ?,
+        fines_charge = ?, fuel_diff_charge = ?,
         due_amount = ?, due_paid = CASE WHEN ? = 0 THEN 1 ELSE 0 END,
         admin_commission_amount = ?, vendor_payable_amount = ?,
+        gps_history_json = ?,
         notes = CASE WHEN ? != '' THEN ? ELSE notes END
     WHERE id = ?
   `).run(
@@ -2211,10 +2380,13 @@ export function completeTripEndSettlement(input: {
     calc.extraKmCharge,
     calc.lateFeeCharge,
     damage,
+    fines,
+    calc.fuelDiffCharge,
     updatedDue,
     updatedDue,
     newComm,
     newPayable,
+    JSON.stringify(endTrail),
     input.notes ?? "",
     input.notes ?? "",
     b.id
@@ -2226,6 +2398,61 @@ export function completeTripEndSettlement(input: {
   );
 
   return { ok: true, booking: getBookingById(input.bookingId)! };
+}
+
+export function adjustBookingExtraCharges(input: {
+  bookingId: string;
+  extraKmCharge: number;
+  lateFeeCharge: number;
+  damageCharge: number;
+  finesCharge: number;
+  fuelDiffCharge: number;
+}): BookingWithDetails | null {
+  const db = getDb();
+  const b = getBookingById(input.bookingId);
+  if (!b) return null;
+
+  const extrasTotal =
+    Math.max(0, input.extraKmCharge) +
+    Math.max(0, input.lateFeeCharge) +
+    Math.max(0, input.damageCharge) +
+    Math.max(0, input.finesCharge) +
+    Math.max(0, input.fuelDiffCharge);
+
+  const due = b.extensionCharge + extrasTotal;
+  const totalRevenue = b.rentalAmount + extrasTotal;
+  const newComm = Math.round((totalRevenue * b.commissionPercent) / 100);
+  const newPayable = totalRevenue - newComm;
+
+  db.prepare(`
+    UPDATE bookings
+    SET extra_km_charge = ?, late_fee_charge = ?, damage_charge = ?,
+        fines_charge = ?, fuel_diff_charge = ?,
+        due_amount = ?, due_paid = CASE WHEN ? = 0 THEN 1 ELSE 0 END,
+        admin_commission_amount = ?, vendor_payable_amount = ?
+    WHERE id = ?
+  `).run(
+    input.extraKmCharge,
+    input.lateFeeCharge,
+    input.damageCharge,
+    input.finesCharge,
+    input.fuelDiffCharge,
+    due,
+    due,
+    newComm,
+    newPayable,
+    b.id
+  );
+
+  return getBookingById(b.id);
+}
+
+export function markCodCollected(bookingId: string): BookingWithDetails | null {
+  const db = getDb();
+  db.prepare("UPDATE bookings SET cod_collected = 1, payment_status = 'captured' WHERE id = ?").run(
+    bookingId
+  );
+  return getBookingById(bookingId);
 }
 
 export function payBookingDue(bookingCode: string): BookingWithDetails | null {

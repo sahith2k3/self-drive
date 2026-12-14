@@ -3,17 +3,22 @@ import { getAuthenticatedVendorId } from "@/lib/auth";
 import {
   approveTripStart,
   completeTripEndSettlement,
+  createBlockedSlot,
   createVehicleListing,
+  deleteBlockedSlot,
+  deleteOrRetireVehicle,
   getBookingById,
   getMasterData,
+  getPlatformSettings,
   getVehicleById,
   getVendorById,
   listAllBookings,
+  listBlockedSlots,
   listVehicles,
   updateBookingStatusAdmin,
   updateVehicleAdmin,
 } from "@/lib/db";
-import type { Vehicle, VehicleCategory, VehicleStatus } from "@/lib/types";
+import type { BlockedSlot, Vehicle, VehicleCategory, VehicleStatus } from "@/lib/types";
 
 export async function GET() {
   const vendorId = await getAuthenticatedVendorId();
@@ -27,10 +32,16 @@ export async function GET() {
   }
 
   const vehicles = listVehicles({ includeUnapproved: true, vendorId });
+  const vehicleIds = new Set(vehicles.map((v) => v.id));
   const bookings = listAllBookings(vendorId);
+  const blockedSlots = listBlockedSlots().filter((b) => vehicleIds.has(b.vehicleId));
 
   const completedBookings = bookings.filter((b) => b.status === "completed");
-  const grossEarnings = completedBookings.reduce((s, b) => s + b.rentalAmount + b.extraKmCharge + b.lateFeeCharge + b.damageCharge, 0);
+  const grossEarnings = completedBookings.reduce(
+    (s, b) =>
+      s + b.rentalAmount + b.extraKmCharge + b.lateFeeCharge + b.damageCharge + b.finesCharge + b.fuelDiffCharge,
+    0
+  );
   const adminCommission = completedBookings.reduce((s, b) => s + b.adminCommissionAmount, 0);
   const netPayable = completedBookings.reduce((s, b) => s + b.vendorPayableAmount, 0);
   const settledAmount = completedBookings
@@ -41,7 +52,9 @@ export async function GET() {
     vendor,
     vehicles,
     bookings,
+    blockedSlots,
     masterData: getMasterData(),
+    settings: getPlatformSettings(),
     earnings: {
       completedTrips: completedBookings.length,
       grossEarnings,
@@ -90,6 +103,7 @@ export async function POST(req: NextRequest) {
     insurancePath?: string;
     pucPath?: string;
     imageUrl?: string;
+    interiorImageUrl?: string;
   };
 
   if (!body.makeModel || !body.licensePlate || !body.baseDailyRate) {
@@ -115,7 +129,9 @@ export async function POST(req: NextRequest) {
     hourlyRate: Number(body.hourlyRate || Math.round(Number(body.baseDailyRate) / 8)),
     baseDailyRate: Number(body.baseDailyRate),
     weekendDailyRate: Number(body.weekendDailyRate || Math.round(Number(body.baseDailyRate) * 1.15)),
-    outstationDailyRate: Number(body.outstationDailyRate || Math.round(Number(body.baseDailyRate) * 1.15)),
+    outstationDailyRate: Number(
+      body.outstationDailyRate || Math.round(Number(body.baseDailyRate) * 1.15)
+    ),
     package8hrRate: Number(body.package8hrRate || Math.round(Number(body.baseDailyRate) * 0.65)),
     kmLimitDaily: Number(body.kmLimitDaily || 250),
     extraKmRate: Number(body.extraKmRate || 12),
@@ -124,6 +140,7 @@ export async function POST(req: NextRequest) {
     insurancePath: body.insurancePath,
     pucPath: body.pucPath,
     imageUrl: body.imageUrl,
+    interiorImageUrl: body.interiorImageUrl,
     approvalStatus: "pending",
   });
 
@@ -138,27 +155,108 @@ export async function PATCH(req: NextRequest) {
   if (!vendorId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const vendor = getVendorById(vendorId);
 
   const body = (await req.json()) as {
-    action?: "toggle_car" | "approve_booking" | "reject_booking" | "approve_start" | "complete_end";
+    action?:
+      | "toggle_car"
+      | "edit_car"
+      | "delete_car"
+      | "block_dates"
+      | "unblock_dates"
+      | "approve_booking"
+      | "reject_booking"
+      | "approve_start"
+      | "complete_end";
     vehicleId?: string;
     status?: VehicleStatus;
+    carUpdates?: {
+      makeModel?: string;
+      trim?: string;
+      hourlyRate?: number;
+      baseDailyRate?: number;
+      weekendDailyRate?: number;
+      outstationDailyRate?: number;
+      package8hrRate?: number;
+      kmLimitDaily?: number;
+      extraKmRate?: number;
+      securityDeposit?: number;
+      rcBookPath?: string;
+      insurancePath?: string;
+      pucPath?: string;
+      imageUrl?: string;
+      interiorImageUrl?: string;
+    };
+    blockId?: string;
+    startAt?: string;
+    endAt?: string;
+    reason?: BlockedSlot["reason"];
+    notes?: string;
     bookingId?: string;
     startOdometerKm?: number;
     endOdometerKm?: number;
+    startFuelPercent?: number;
+    endFuelPercent?: number;
     damageCharge?: number;
-    notes?: string;
+    finesCharge?: number;
   };
 
-  if (body.action === "toggle_car" && body.vehicleId) {
+  if (body.vehicleId && (body.action === "toggle_car" || body.action === "edit_car" || body.action === "delete_car" || body.action === "block_dates")) {
     const veh = getVehicleById(body.vehicleId);
     if (!veh || veh.vendorId !== vendorId) {
       return NextResponse.json({ error: "Vehicle not found in your fleet" }, { status: 404 });
     }
-    const updated = updateVehicleAdmin(veh.id, {
-      status: body.status || (veh.status === "active" ? "maintenance" : "active"),
-    });
-    return NextResponse.json({ vehicle: updated });
+
+    if (body.action === "toggle_car") {
+      const updated = updateVehicleAdmin(veh.id, {
+        status: body.status || (veh.status === "active" ? "maintenance" : "active"),
+      });
+      return NextResponse.json({ vehicle: updated });
+    }
+
+    if (body.action === "edit_car") {
+      if (vendor && !vendor.canManagePricing) {
+        return NextResponse.json(
+          { error: "Admin has locked pricing edits for this vendor account." },
+          { status: 403 }
+        );
+      }
+      const updated = updateVehicleAdmin(veh.id, body.carUpdates || {});
+      return NextResponse.json({ vehicle: updated });
+    }
+
+    if (body.action === "delete_car") {
+      const res = deleteOrRetireVehicle(veh.id);
+      if (!res.ok) return NextResponse.json({ error: res.error }, { status: 409 });
+      return NextResponse.json({ deleted: true, mode: res.mode });
+    }
+
+    if (body.action === "block_dates") {
+      if (!body.startAt || !body.endAt) {
+        return NextResponse.json({ error: "Start and end dates required" }, { status: 400 });
+      }
+      const res = createBlockedSlot({
+        vehicleId: veh.id,
+        startAt: body.startAt,
+        endAt: body.endAt,
+        reason: body.reason || "maintenance",
+        notes: body.notes,
+      });
+      if (!res.ok) return NextResponse.json({ error: res.error }, { status: 409 });
+      return NextResponse.json({ slot: res.slot });
+    }
+  }
+
+  if (body.action === "unblock_dates" && body.blockId) {
+    const vendorVehIds = new Set(
+      listVehicles({ includeUnapproved: true, vendorId }).map((v) => v.id)
+    );
+    const target = listBlockedSlots().find((s) => s.id === body.blockId);
+    if (!target || !vendorVehIds.has(target.vehicleId)) {
+      return NextResponse.json({ error: "Block not found in your fleet" }, { status: 404 });
+    }
+    deleteBlockedSlot(body.blockId);
+    return NextResponse.json({ unblocked: true });
   }
 
   if (body.bookingId) {
@@ -174,7 +272,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ booking: updateBookingStatusAdmin(b.id, "reject") });
     }
     if (body.action === "approve_start") {
-      const res = approveTripStart(b.id, body.startOdometerKm);
+      const res = approveTripStart(b.id, body.startOdometerKm, false);
       if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });
       return NextResponse.json({ booking: res.booking });
     }
@@ -182,7 +280,10 @@ export async function PATCH(req: NextRequest) {
       const res = completeTripEndSettlement({
         bookingId: b.id,
         endOdometerKm: Number(body.endOdometerKm || b.startOdometerKm + 120),
+        startFuelPercent: body.startFuelPercent ?? 100,
+        endFuelPercent: body.endFuelPercent ?? 100,
         damageCharge: Number(body.damageCharge || 0),
+        finesCharge: Number(body.finesCharge || 0),
         notes: body.notes,
       });
       if (!res.ok) return NextResponse.json({ error: res.error }, { status: 400 });

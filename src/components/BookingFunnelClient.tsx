@@ -30,6 +30,8 @@ import type { Customer, PaymentMode, Vehicle } from "@/lib/types";
 interface BookingFunnelClientProps {
   vehicle: Vehicle;
   loggedInCustomer: Customer | null;
+  codEnabled: boolean;
+  deliveryFeeOverride: number;
   pickupAt: string;
   returnAt: string;
   initialPickupType: PickupType;
@@ -42,6 +44,8 @@ interface BookingFunnelClientProps {
 export function BookingFunnelClient({
   vehicle,
   loggedInCustomer,
+  codEnabled,
+  deliveryFeeOverride,
   pickupAt,
   returnAt,
   initialPickupType,
@@ -53,6 +57,7 @@ export function BookingFunnelClient({
   const router = useRouter();
 
   const [pickupType, setPickupType] = useState<PickupType>(initialPickupType);
+  const [pickupHubLabel, setPickupHubLabel] = useState("Indiranagar 100ft Hub");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -100,6 +105,7 @@ export function BookingFunnelClient({
         protectionTier: initialProtectionTier,
         pickupType,
         childSeat: initialChildSeat,
+        deliveryFeeOverride,
       }),
     [
       vehicle,
@@ -110,6 +116,7 @@ export function BookingFunnelClient({
       initialProtectionTier,
       pickupType,
       initialChildSeat,
+      deliveryFeeOverride,
     ]
   );
 
@@ -168,6 +175,7 @@ export function BookingFunnelClient({
           pickupAt,
           returnAt,
           pickupType,
+          pickupHubLabel,
           deliveryAddress,
           pricingPlan: initialPricingPlan,
           mileagePlan: initialMileagePlan,
@@ -287,7 +295,7 @@ export function BookingFunnelClient({
               >
                 <div className="font-semibold text-[#141414]">Doorstep Delivery</div>
                 <div className="mt-1 text-stone-500">
-                  +{formatInr(BRAND.deliveryFeeInr)} • Within {BRAND.deliveryRadiusKm} km
+                  +{formatInr(deliveryFeeOverride)} • Within {BRAND.deliveryRadiusKm} km
                 </div>
               </button>
             </div>
@@ -307,8 +315,19 @@ export function BookingFunnelClient({
                 />
               </div>
             ) : (
-              <div className="mt-4 rounded-xl bg-[#faf9f6] px-3.5 py-2.5 text-xs text-stone-600">
-                Pickup Hub: <span className="font-semibold text-[#141414]">{BRAND.hubAddress}</span>
+              <div className="mt-4">
+                <label className="block text-xs font-semibold text-stone-700">
+                  Select Pickup Hub Point
+                </label>
+                <select
+                  value={pickupHubLabel}
+                  onChange={(e) => setPickupHubLabel(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                >
+                  <option value="Indiranagar 100ft Hub">Indiranagar 100ft Road Hub (Main)</option>
+                  <option value="Koramangala 4th Block Hub">Koramangala 4th Block Parking Lot</option>
+                  <option value="Kempegowda Airport Meet-Point">Airport Express Meet-Point</option>
+                </select>
               </div>
             )}
           </section>
@@ -471,7 +490,7 @@ export function BookingFunnelClient({
               </span>
             </div>
 
-            <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+            <div className={`mt-3.5 grid gap-2.5 ${codEnabled ? "grid-cols-2" : "grid-cols-1"}`}>
               <button
                 type="button"
                 onClick={() => setPaymentMode("online")}
@@ -484,20 +503,22 @@ export function BookingFunnelClient({
                 <div className="font-semibold text-[#141414]">Online Payment</div>
                 <div className="mt-0.5 text-[11px] text-stone-500">UPI, Card, NetBanking</div>
               </button>
-              <button
-                type="button"
-                onClick={() => setPaymentMode("cod_deposit")}
-                className={`rounded-2xl border p-3 text-left text-xs ${
-                  paymentMode === "cod_deposit"
-                    ? "border-[#0f4c3a] bg-[#0f4c3a]/8 ring-1 ring-[#0f4c3a]"
-                    : "border-[#e7e5e0]"
-                }`}
-              >
-                <div className="flex items-center gap-1 font-semibold text-[#141414]">
-                  <Banknote className="h-3.5 w-3.5 text-[#0f4c3a]" /> COD Deposit
-                </div>
-                <div className="mt-0.5 text-[11px] text-stone-500">Pay deposit at handover</div>
-              </button>
+              {codEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setPaymentMode("cod_deposit")}
+                  className={`rounded-2xl border p-3 text-left text-xs ${
+                    paymentMode === "cod_deposit"
+                      ? "border-[#0f4c3a] bg-[#0f4c3a]/8 ring-1 ring-[#0f4c3a]"
+                      : "border-[#e7e5e0]"
+                  }`}
+                >
+                  <div className="flex items-center gap-1 font-semibold text-[#141414]">
+                    <Banknote className="h-3.5 w-3.5 text-[#0f4c3a]" /> COD Deposit
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-stone-500">Pay deposit at handover</div>
+                </button>
+              )}
             </div>
 
             {paymentMode === "online" && (

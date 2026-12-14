@@ -24,6 +24,14 @@ export interface TripPhotoSet {
   uploadedAt?: string;
 }
 
+export interface GpsBreadcrumb {
+  lat: number;
+  lng: number;
+  timestamp: string;
+  speedKmh: number;
+  label: string;
+}
+
 export interface Vendor {
   id: string;
   businessName: string;
@@ -111,6 +119,7 @@ export interface Booking {
   pickupAt: string;
   returnAt: string;
   pickupType: PickupType;
+  pickupHubLabel: string;
   deliveryAddress: string;
   pricingPlan: PricingPlanType;
   mileagePlan: MileagePlanId;
@@ -119,6 +128,7 @@ export interface Booking {
   rentalAmount: number;
   depositAmount: number;
   paymentMode: PaymentMode;
+  codCollected: boolean;
   paymentMethod: "UPI" | "Card" | "NetBanking" | "COD Deposit" | "Cash/Offline";
   paymentStatus: "authorized" | "captured" | "refunded" | "due_pending";
   status: BookingStatus;
@@ -132,6 +142,8 @@ export interface Booking {
   extraKmCharge: number;
   lateFeeCharge: number;
   damageCharge: number;
+  finesCharge: number;
+  fuelDiffCharge: number;
   extendedHours: number;
   extensionCharge: number;
   dueAmount: number;
@@ -143,6 +155,7 @@ export interface Booking {
   gpsLat: number;
   gpsLng: number;
   gpsDistanceKm: number;
+  gpsHistory: GpsBreadcrumb[];
   createdAt: string;
 }
 
@@ -180,11 +193,14 @@ export interface PlatformSettings {
   defaultLateFeePerHour: number;
   defaultDeliveryFee: number;
   damagePenaltyMin: number;
+  codEnabled: boolean;
+  fuelDiffRatePerPercent: number;
 }
 
 export interface MasterData {
   cities: string[];
   brands: string[];
+  models: string[];
   categories: VehicleCategory[];
   fuelTypes: Array<Vehicle["fuelType"]>;
 }

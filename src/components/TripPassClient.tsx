@@ -17,6 +17,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { BRAND, formatInr, getWhatsAppLink } from "@/lib/brand";
+import { LiveGpsMap } from "@/components/LiveGpsMap";
+import { TripPhotoGrid } from "@/components/TripPhotoGrid";
 import type { BookingWithDetails, TripPhotoSet } from "@/lib/types";
 
 export function TripPassClient({
@@ -151,7 +153,12 @@ export function TripPassClient({
   ];
 
   const totalFinalBill =
-    booking.rentalAmount + booking.extraKmCharge + booking.lateFeeCharge + booking.damageCharge;
+    booking.rentalAmount +
+    booking.extraKmCharge +
+    booking.lateFeeCharge +
+    booking.fuelDiffCharge +
+    booking.finesCharge +
+    booking.damageCharge;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
@@ -241,7 +248,7 @@ export function TripPassClient({
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0f4c3a]" />
                 {booking.pickupType === "delivery"
                   ? `Delivery: ${booking.deliveryAddress}`
-                  : BRAND.hubAddress}
+                  : `${booking.pickupHubLabel} (${BRAND.hubAddress})`}
               </div>
             </div>
 
@@ -365,6 +372,12 @@ export function TripPassClient({
                     </div>
                   </div>
                 </div>
+                <div className="mt-3">
+                  <LiveGpsMap
+                    trail={booking.gpsHistory}
+                    title="Trip Route & Live Checkpoints"
+                  />
+                </div>
               </div>
 
               {/* Extend Trip */}
@@ -472,6 +485,14 @@ export function TripPassClient({
             </div>
           )}
 
+          {booking.startPhotos && (
+            <TripPhotoGrid photos={booking.startPhotos} title="Start-Trip Verification Photos (4)" />
+          )}
+
+          {booking.endPhotos && (
+            <TripPhotoGrid photos={booking.endPhotos} title="End-Trip Verification Photos (4)" />
+          )}
+
           {/* STEP 7: Full Itemized Bill & Invoice */}
           <div className="rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 sm:p-5">
             <div className="flex items-center justify-between">
@@ -511,6 +532,18 @@ export function TripPassClient({
                 <div className="flex justify-between text-amber-800">
                   <span>Late Return Fee</span>
                   <span className="font-mono font-semibold">{formatInr(booking.lateFeeCharge)}</span>
+                </div>
+              )}
+              {booking.fuelDiffCharge > 0 && (
+                <div className="flex justify-between text-amber-800">
+                  <span>Fuel Level Difference</span>
+                  <span className="font-mono font-semibold">{formatInr(booking.fuelDiffCharge)}</span>
+                </div>
+              )}
+              {booking.finesCharge > 0 && (
+                <div className="flex justify-between text-rose-700">
+                  <span>Traffic Fines / Tolls</span>
+                  <span className="font-mono font-semibold">{formatInr(booking.finesCharge)}</span>
                 </div>
               )}
               {booking.damageCharge > 0 && (

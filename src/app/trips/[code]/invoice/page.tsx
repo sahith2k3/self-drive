@@ -15,7 +15,13 @@ export default async function InvoicePage({
   const b = getBookingByCode(code);
   if (!b) notFound();
 
-  const totalBill = b.rentalAmount + b.extraKmCharge + b.lateFeeCharge + b.damageCharge;
+  const totalBill =
+    b.rentalAmount +
+    b.extraKmCharge +
+    b.lateFeeCharge +
+    b.fuelDiffCharge +
+    b.finesCharge +
+    b.damageCharge;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
@@ -84,6 +90,14 @@ export default async function InvoicePage({
             <tr>
               <td className="py-3 pl-2">Late Return Fee</td>
               <td className="py-3 pr-2 text-right font-mono">{formatInr(b.lateFeeCharge)}</td>
+            </tr>
+            <tr>
+              <td className="py-3 pl-2">Fuel Level Difference</td>
+              <td className="py-3 pr-2 text-right font-mono">{formatInr(b.fuelDiffCharge)}</td>
+            </tr>
+            <tr>
+              <td className="py-3 pl-2">Fines / Challans</td>
+              <td className="py-3 pr-2 text-right font-mono">{formatInr(b.finesCharge)}</td>
             </tr>
             <tr>
               <td className="py-3 pl-2">Damage / Penalty Charges</td>
