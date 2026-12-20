@@ -57,7 +57,7 @@ export function BookingFunnelClient({
   const router = useRouter();
 
   const [pickupType, setPickupType] = useState<PickupType>(initialPickupType);
-  const [pickupHubLabel, setPickupHubLabel] = useState("Indiranagar 100ft Hub");
+  const [pickupHubLabel, setPickupHubLabel] = useState("OWNCARS Main Hub");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -282,7 +282,7 @@ export function BookingFunnelClient({
                 }`}
               >
                 <div className="font-semibold text-[#141414]">Hub Pickup</div>
-                <div className="mt-1 text-stone-500">Free • {vehicle.city}</div>
+                <div className="mt-1 text-stone-500">Free • Direct Pickup</div>
               </button>
               <button
                 type="button"
@@ -303,7 +303,7 @@ export function BookingFunnelClient({
             {pickupType === "delivery" ? (
               <div className="mt-4">
                 <label className="block text-xs font-semibold text-stone-700">
-                  Full Delivery Address in {vehicle.city} *
+                  Full Delivery Address *
                 </label>
                 <textarea
                   rows={2}
@@ -324,9 +324,9 @@ export function BookingFunnelClient({
                   onChange={(e) => setPickupHubLabel(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                 >
-                  <option value="Indiranagar 100ft Hub">Indiranagar 100ft Road Hub (Main)</option>
-                  <option value="Koramangala 4th Block Hub">Koramangala 4th Block Parking Lot</option>
-                  <option value="Kempegowda Airport Meet-Point">Airport Express Meet-Point</option>
+                  <option value="OWNCARS Main Hub">OWNCARS Main Hub</option>
+                  <option value="City Center Pickup Point">City Center Pickup Point</option>
+                  <option value="Airport / Station Meet-Point">Airport / Station Meet-Point</option>
                 </select>
               </div>
             )}
@@ -612,9 +612,6 @@ export function BookingFunnelClient({
                   {vehicle.year} {vehicle.makeModel}
                 </div>
                 <div className="text-xs text-stone-500">{vehicle.trim}</div>
-                <div className="mt-1 font-mono text-[11px] font-semibold text-[#147d73]">
-                  {vehicle.licensePlate}
-                </div>
               </div>
             </div>
 

@@ -41,7 +41,6 @@ export default async function InvoicePage({
           <div className="space-y-2">
             <BrandLogo variant="navbar" />
             <div className="text-sm font-bold text-[#141414]">{BRAND.name} Tax Invoice</div>
-            <div className="text-xs text-stone-500">{BRAND.hubAddress}</div>
             <div className="text-xs text-stone-500">Vendor: {b.vendor.businessName}</div>
           </div>
           <div className="text-right">
@@ -62,7 +61,7 @@ export default async function InvoicePage({
           <div>
             <div className="font-semibold uppercase text-stone-500">Vehicle &amp; Odometer</div>
             <div className="mt-1 font-semibold text-[#141414]">
-              {b.vehicle.year} {b.vehicle.makeModel} ({b.vehicle.licensePlate})
+              {b.vehicle.year} {b.vehicle.makeModel}
             </div>
             <div className="text-stone-600">
               Start: {b.startOdometerKm} km • End:{" "}

@@ -272,7 +272,7 @@ function initSchema(db: DatabaseSync) {
   ensureColumn(db, "bookings", "gps_distance_km", "REAL NOT NULL DEFAULT 0");
   ensureColumn(db, "bookings", "fines_charge", "REAL NOT NULL DEFAULT 0");
   ensureColumn(db, "bookings", "fuel_diff_charge", "REAL NOT NULL DEFAULT 0");
-  ensureColumn(db, "bookings", "pickup_hub_label", "TEXT NOT NULL DEFAULT 'Indiranagar 100ft Hub'");
+  ensureColumn(db, "bookings", "pickup_hub_label", "TEXT NOT NULL DEFAULT 'OWNCARS Main Hub'");
   ensureColumn(db, "bookings", "gps_history_json", "TEXT NOT NULL DEFAULT '[]'");
   ensureColumn(db, "bookings", "cod_collected", "INTEGER NOT NULL DEFAULT 0");
 
@@ -1274,7 +1274,7 @@ function mapBooking(row: Record<string, unknown>): Booking {
     returnAt: String(row.return_at),
     pickupType: row.pickup_type as PickupType,
     deliveryAddress: String(row.delivery_address ?? ""),
-    pickupHubLabel: String(row.pickup_hub_label || "Indiranagar 100ft Hub"),
+    pickupHubLabel: String(row.pickup_hub_label || "OWNCARS Main Hub"),
     pricingPlan: (row.pricing_plan as PricingPlanType) ?? "daily",
     mileagePlan: row.mileage_plan as MileagePlanId,
     protectionTier: row.protection_tier as ProtectionTierId,
@@ -2101,7 +2101,7 @@ export function createBookingAtomic(
       payload.pickupAt,
       payload.returnAt,
       payload.pickupType,
-      payload.pickupHubLabel || "Indiranagar 100ft Hub",
+      payload.pickupHubLabel || "OWNCARS Main Hub",
       payload.deliveryAddress.trim(),
       payload.pricingPlan ?? "daily",
       payload.mileagePlan,

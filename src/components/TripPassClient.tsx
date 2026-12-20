@@ -219,9 +219,6 @@ export function TripPassClient({
                 <div className="text-xs text-stone-500">
                   {booking.vehicle.trim} • {booking.vendor.businessName}
                 </div>
-                <div className="mt-1 font-mono text-xs font-semibold text-[#147d73]">
-                  {booking.vehicle.licensePlate}
-                </div>
               </div>
             </div>
 
@@ -248,7 +245,7 @@ export function TripPassClient({
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#147d73]" />
                 {booking.pickupType === "delivery"
                   ? `Delivery: ${booking.deliveryAddress}`
-                  : `${booking.pickupHubLabel} (${BRAND.hubAddress})`}
+                  : booking.pickupHubLabel}
               </div>
             </div>
 

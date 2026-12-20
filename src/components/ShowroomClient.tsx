@@ -61,7 +61,6 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
     };
   }, []);
 
-  const [selectedCity, setSelectedCity] = useState<string>("Bengaluru");
   const [category, setCategory] = useState<"ALL" | VehicleCategory>("ALL");
   const [brandFilter, setBrandFilter] = useState<string>("ALL");
   const [transmissionFilter, setTransmissionFilter] = useState<string>("ALL");
@@ -126,13 +125,12 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
   const filteredVehicles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = initialVehicles.filter((v) => {
-      if (selectedCity !== "ALL" && v.city !== selectedCity) return false;
       if (category !== "ALL" && v.category !== category) return false;
       if (brandFilter !== "ALL" && v.brand !== brandFilter) return false;
       if (transmissionFilter !== "ALL" && v.transmission !== transmissionFilter) return false;
       if (fuelFilter !== "ALL" && v.fuelType !== fuelFilter) return false;
       if (q) {
-        const hay = `${v.makeModel} ${v.trim} ${v.brand} ${v.licensePlate} ${v.vendorName || ""}`.toLowerCase();
+        const hay = `${v.makeModel} ${v.trim} ${v.brand} ${v.fuelType} ${v.vendorName || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -147,7 +145,6 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
     });
   }, [
     initialVehicles,
-    selectedCity,
     category,
     brandFilter,
     transmissionFilter,
@@ -172,8 +169,8 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
     const r = new Date(returnInput);
     const fmt = (d: Date) =>
       d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-    return `${fmt(p)} – ${fmt(r)} • ${selectedCity}`;
-  }, [pickupInput, returnInput, selectedCity]);
+    return `${fmt(p)} – ${fmt(r)}`;
+  }, [pickupInput, returnInput]);
 
   return (
     <div>
@@ -184,7 +181,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[#147d73]/25 bg-white px-3 py-1 text-[11px] font-medium text-[#147d73] sm:text-xs">
                 <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                {BRAND.name} • {BRAND.motto} • {selectedCity === "ALL" ? "All Cities" : selectedCity}
+                {BRAND.name} • {BRAND.motto} • Verified Self-Drive Fleet
               </div>
               <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#141414] sm:mt-4 sm:text-4xl lg:text-5xl sm:leading-[1.08]">
                 Book verified self-drive cars by hour, day, or trip.
@@ -209,7 +206,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
                   <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#147d73]" />
                   <div>
                     <div className="text-xs font-semibold text-[#141414]">
-                      {datesApplied ? shortRangeSummary : "Dates, City & Pricing Plan"}
+                      {datesApplied ? shortRangeSummary : "Dates & Pricing Plan"}
                     </div>
                     <div className="text-[11px] text-stone-500">
                       {datesApplied
@@ -245,25 +242,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
             } rounded-2xl border border-[#e5e0d3] bg-white p-4 shadow-sm sm:p-5 md:mt-7 md:block`}
           >
             <div className="grid gap-3.5 md:grid-cols-12 md:items-end md:gap-3">
-              <div className="md:col-span-2">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  City
-                </label>
-                <select
-                  value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2.5 text-sm font-medium outline-none"
-                >
-                  <option value="ALL">All Cities</option>
-                  {masterData.cities.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="md:col-span-3">
+              <div className="md:col-span-4">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                   Pickup
                 </label>
@@ -279,7 +258,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
                 </div>
               </div>
 
-              <div className="md:col-span-3">
+              <div className="md:col-span-4">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                   Return
                 </label>
@@ -388,7 +367,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search model or plate (KA-03...)"
+                placeholder="Search model, brand, or fuel..."
                 className="w-full bg-transparent text-xs outline-none"
               />
             </div>
@@ -479,7 +458,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
         {/* Vehicle Cards */}
         {filteredVehicles.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-[#e5e0d3] bg-white p-8 text-center text-sm text-stone-600">
-            No cars match your current filters. Try clearing city, brand, or plate search.
+            No cars match your current filters. Try clearing brand, fuel, or search query.
           </div>
         ) : (
           <div className="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
@@ -541,7 +520,7 @@ export function ShowroomClient({ initialVehicles, masterData }: ShowroomClientPr
                           {car.makeModel}
                         </h3>
                         <p className="mt-0.5 text-xs font-medium text-stone-500">
-                          {car.trim} • <span className="font-mono">{car.licensePlate}</span>
+                          {car.trim}
                         </p>
                       </div>
                     </div>

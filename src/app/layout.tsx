@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — Boutique Self-Drive Car Rental in ${BRAND.city}`,
+  title: `${BRAND.name} — ${BRAND.motto} | Self-Drive Car Rental`,
   description: BRAND.tagline,
 };
 

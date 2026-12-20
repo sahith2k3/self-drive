@@ -256,9 +256,6 @@ export function CarDetailClient({
                 <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#141414]">
                   {vehicle.category}
                 </span>
-                <span className="rounded-full bg-[#141414] px-2.5 py-1 font-mono text-[10px] font-medium text-white sm:text-xs">
-                  {vehicle.licensePlate}
-                </span>
               </div>
               <div className="absolute bottom-3 right-3 flex rounded-full border border-[#e5e0d3] bg-white/95 p-0.5 text-[11px] font-semibold shadow-xs">
                 <button
@@ -289,7 +286,7 @@ export function CarDetailClient({
                     {vehicle.year} {vehicle.makeModel}
                   </h1>
                   <p className="mt-0.5 text-xs font-medium text-stone-500 sm:mt-1 sm:text-sm">
-                    {vehicle.trim} • {vehicle.color} • {vehicle.city}
+                    {vehicle.trim} • {vehicle.color}
                   </p>
                 </div>
                 <div className="inline-flex items-center gap-1 rounded-full bg-[#faf7ee] px-2.5 py-1 text-xs font-semibold text-stone-800">
@@ -635,7 +632,7 @@ export function CarDetailClient({
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Pickup Location
+                  Handover Option
                 </label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   <button

@@ -55,13 +55,13 @@ export function LiveGpsMap({
 
           {/* Zone labels */}
           <text x="275" y="108" fontSize="9" fill="#78716c" fontWeight="600">
-            INDIRANAGAR HUB
+            MAIN HUB
           </text>
           <text x="180" y="198" fontSize="9" fill="#78716c" fontWeight="600">
-            KORAMANGALA
+            SOUTH ZONE
           </text>
           <text x="455" y="138" fontSize="9" fill="#78716c" fontWeight="600">
-            WHITEFIELD
+            EAST CORRIDOR
           </text>
 
           {/* Route Breadcrumb Trail */}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Clock, Phone, Mail } from "lucide-react";
+import { Clock, Phone, Mail } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -10,14 +10,10 @@ export function Footer() {
         <div className="md:col-span-2">
           <BrandLogo variant="navbar" />
           <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-600">
-            Keep Moving — a curated 10-car self-drive garage in {BRAND.city}. No generic &ldquo;or similar&rdquo;
+            Keep Moving — a curated 10-car self-drive garage. No generic &ldquo;or similar&rdquo;
             fleet roulette—you pick the exact car, verify your license in 2 minutes, and drive away.
           </p>
           <div className="mt-4 flex flex-wrap gap-4 text-xs text-stone-500">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#147d73]" />
-              {BRAND.hubAddress}
-            </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-[#147d73]" />
               {BRAND.hubHours}

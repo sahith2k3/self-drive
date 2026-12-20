@@ -83,7 +83,7 @@ export default function HowItWorksPage() {
         <div>
           <h3 className="text-lg font-semibold">Ready to pick your car?</h3>
           <p className="mt-1 text-sm text-stone-300">
-            Browse all 10 vehicles and check live dates in {BRAND.city}.
+            Browse all 10 vehicles and check live dates.
           </p>
         </div>
         <Link
