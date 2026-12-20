@@ -241,12 +241,12 @@ export function BookingFunnelClient({
       </div>
 
       {/* Mobile Top Trip Summary Pill */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#e7e5e0] bg-white p-3.5 lg:hidden">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#e5e0d3] bg-white p-3.5 lg:hidden">
         <div className="flex items-center gap-3">
           <img
             src={vehicle.imageUrl}
             alt={vehicle.makeModel}
-            className="h-12 w-16 rounded-lg bg-[#f4f2ee] object-cover"
+            className="h-12 w-16 rounded-lg bg-[#f3efe3] object-cover"
           />
           <div>
             <div className="text-sm font-semibold text-[#141414]">{vehicle.makeModel}</div>
@@ -257,7 +257,7 @@ export function BookingFunnelClient({
         </div>
         <div className="text-right">
           <div className="text-[10px] text-stone-500">Total Hold</div>
-          <div className="font-mono text-sm font-bold text-[#0f4c3a]">
+          <div className="font-mono text-sm font-bold text-[#147d73]">
             {formatInr(breakdown.totalDueNow)}
           </div>
         </div>
@@ -267,7 +267,7 @@ export function BookingFunnelClient({
         {/* Left 7 Cols */}
         <div className="space-y-5 sm:space-y-6 lg:col-span-7">
           {/* Handover */}
-          <section className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+          <section className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
             <h2 className="text-base font-semibold text-[#141414]">
               1. Handover &amp; Delivery Location
             </h2>
@@ -277,8 +277,8 @@ export function BookingFunnelClient({
                 onClick={() => setPickupType("hub")}
                 className={`rounded-2xl border p-3.5 text-left text-xs ${
                   pickupType === "hub"
-                    ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
-                    : "border-[#e7e5e0]"
+                    ? "border-[#147d73] bg-[#147d73]/5 ring-1 ring-[#147d73]"
+                    : "border-[#e5e0d3]"
                 }`}
               >
                 <div className="font-semibold text-[#141414]">Hub Pickup</div>
@@ -289,8 +289,8 @@ export function BookingFunnelClient({
                 onClick={() => setPickupType("delivery")}
                 className={`rounded-2xl border p-3.5 text-left text-xs ${
                   pickupType === "delivery"
-                    ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
-                    : "border-[#e7e5e0]"
+                    ? "border-[#147d73] bg-[#147d73]/5 ring-1 ring-[#147d73]"
+                    : "border-[#e5e0d3]"
                 }`}
               >
                 <div className="font-semibold text-[#141414]">Doorstep Delivery</div>
@@ -310,7 +310,7 @@ export function BookingFunnelClient({
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
                   placeholder="Flat / House No., Building, Street, Landmark"
-                  className="mt-1.5 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1.5 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                   required
                 />
               </div>
@@ -322,7 +322,7 @@ export function BookingFunnelClient({
                 <select
                   value={pickupHubLabel}
                   onChange={(e) => setPickupHubLabel(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                 >
                   <option value="Indiranagar 100ft Hub">Indiranagar 100ft Road Hub (Main)</option>
                   <option value="Koramangala 4th Block Hub">Koramangala 4th Block Parking Lot</option>
@@ -333,19 +333,19 @@ export function BookingFunnelClient({
           </section>
 
           {/* Driver Info & KYC */}
-          <section className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+          <section className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[#141414]">
                 2. Driver Details &amp; KYC
               </h2>
               {loggedInCustomer ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#0f4c3a]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#147d73]/10 px-2.5 py-1 text-[11px] font-semibold text-[#147d73]">
                   OTP Signed In ({loggedInCustomer.kycStatus.toUpperCase()})
                 </span>
               ) : (
                 <Link
                   href="/account"
-                  className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a] hover:underline"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#faf7ee] px-2.5 py-1 text-[11px] font-semibold text-[#147d73] hover:underline"
                 >
                   <Lock className="h-3 w-3" /> Have OTP account? Sign in
                 </Link>
@@ -362,7 +362,7 @@ export function BookingFunnelClient({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Siddharth Verma"
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                   required
                 />
               </div>
@@ -376,7 +376,7 @@ export function BookingFunnelClient({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98450 XXXXX"
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                   required
                 />
               </div>
@@ -388,7 +388,7 @@ export function BookingFunnelClient({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                   required
                 />
               </div>
@@ -402,7 +402,7 @@ export function BookingFunnelClient({
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder="KA03 20190045128"
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 font-mono text-sm uppercase outline-none focus:border-[#147d73]"
                   required
                 />
               </div>
@@ -416,7 +416,7 @@ export function BookingFunnelClient({
                   onChange={(e) =>
                     setGovtIdType(e.target.value as "Aadhaar" | "Passport" | "Voter ID")
                   }
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                 >
                   <option value="Aadhaar">Aadhaar Card</option>
                   <option value="Passport">Passport</option>
@@ -426,9 +426,9 @@ export function BookingFunnelClient({
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf9f6] p-3.5 text-center hover:border-[#0f4c3a]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf7ee] p-3.5 text-center hover:border-[#147d73]">
                 {licenseImagePath ? (
-                  <FileCheck2 className="h-5 w-5 text-[#0f4c3a]" />
+                  <FileCheck2 className="h-5 w-5 text-[#147d73]" />
                 ) : (
                   <Upload className="h-5 w-5 text-stone-400" />
                 )}
@@ -445,9 +445,9 @@ export function BookingFunnelClient({
                 />
               </label>
 
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf9f6] p-3.5 text-center hover:border-[#0f4c3a]">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf7ee] p-3.5 text-center hover:border-[#147d73]">
                 {govtIdImagePath ? (
-                  <FileCheck2 className="h-5 w-5 text-[#0f4c3a]" />
+                  <FileCheck2 className="h-5 w-5 text-[#147d73]" />
                 ) : (
                   <Upload className="h-5 w-5 text-stone-400" />
                 )}
@@ -474,13 +474,13 @@ export function BookingFunnelClient({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Driving to Coorg"
-                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2 text-sm outline-none focus:border-[#0f4c3a]"
+                className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2 text-sm outline-none focus:border-[#147d73]"
               />
             </div>
           </section>
 
           {/* Payment Mode: Online vs COD Deposit */}
-          <section className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+          <section className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#141414]">
                 3. Payment Mode
@@ -496,8 +496,8 @@ export function BookingFunnelClient({
                 onClick={() => setPaymentMode("online")}
                 className={`rounded-2xl border p-3 text-left text-xs ${
                   paymentMode === "online"
-                    ? "border-[#0f4c3a] bg-[#0f4c3a]/8 ring-1 ring-[#0f4c3a]"
-                    : "border-[#e7e5e0]"
+                    ? "border-[#147d73] bg-[#147d73]/8 ring-1 ring-[#147d73]"
+                    : "border-[#e5e0d3]"
                 }`}
               >
                 <div className="font-semibold text-[#141414]">Online Payment</div>
@@ -509,12 +509,12 @@ export function BookingFunnelClient({
                   onClick={() => setPaymentMode("cod_deposit")}
                   className={`rounded-2xl border p-3 text-left text-xs ${
                     paymentMode === "cod_deposit"
-                      ? "border-[#0f4c3a] bg-[#0f4c3a]/8 ring-1 ring-[#0f4c3a]"
-                      : "border-[#e7e5e0]"
+                      ? "border-[#147d73] bg-[#147d73]/8 ring-1 ring-[#147d73]"
+                      : "border-[#e5e0d3]"
                   }`}
                 >
                   <div className="flex items-center gap-1 font-semibold text-[#141414]">
-                    <Banknote className="h-3.5 w-3.5 text-[#0f4c3a]" /> COD Deposit
+                    <Banknote className="h-3.5 w-3.5 text-[#147d73]" /> COD Deposit
                   </div>
                   <div className="mt-0.5 text-[11px] text-stone-500">Pay deposit at handover</div>
                 </button>
@@ -540,8 +540,8 @@ export function BookingFunnelClient({
                         onClick={() => setPaymentMethod(m.id)}
                         className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 text-xs font-semibold ${
                           active
-                            ? "border-[#0f4c3a] bg-[#0f4c3a]/8 text-[#0f4c3a]"
-                            : "border-[#e7e5e0] text-stone-600"
+                            ? "border-[#147d73] bg-[#147d73]/8 text-[#147d73]"
+                            : "border-[#e5e0d3] text-stone-600"
                         }`}
                       >
                         <Icon className="mb-1 h-4 w-4" />
@@ -558,7 +558,7 @@ export function BookingFunnelClient({
                       value={upiId}
                       onChange={(e) => setUpiId(e.target.value)}
                       placeholder="yourname@okicici (optional in demo)"
-                      className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                      className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                     />
                   </div>
                 )}
@@ -570,7 +570,7 @@ export function BookingFunnelClient({
                 type="checkbox"
                 checked={acceptedRules}
                 onChange={(e) => setAcceptedRules(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#0f4c3a]"
+                className="mt-0.5 h-4 w-4 accent-[#147d73]"
               />
               <span>
                 I confirm I am {BRAND.minDriverAge}+ with a valid Driving License and agree to
@@ -588,7 +588,7 @@ export function BookingFunnelClient({
             <button
               type="submit"
               disabled={submitting || uploadingField !== null}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f4c3a] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0a382b] disabled:opacity-60"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#147d73] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0e6159] disabled:opacity-60"
             >
               <CheckCircle2 className="h-4 w-4" />
               {submitting
@@ -600,25 +600,25 @@ export function BookingFunnelClient({
 
         {/* Desktop Sticky Trip Summary */}
         <div className="hidden lg:col-span-5 lg:block">
-          <div className="sticky top-24 rounded-3xl border border-[#e7e5e0] bg-white p-6">
-            <div className="flex items-center gap-4 border-b border-[#e7e5e0] pb-4">
+          <div className="sticky top-24 rounded-3xl border border-[#e5e0d3] bg-white p-6">
+            <div className="flex items-center gap-4 border-b border-[#e5e0d3] pb-4">
               <img
                 src={vehicle.imageUrl}
                 alt={vehicle.makeModel}
-                className="h-20 w-28 rounded-xl bg-[#f4f2ee] object-cover"
+                className="h-20 w-28 rounded-xl bg-[#f3efe3] object-cover"
               />
               <div>
                 <div className="text-base font-semibold text-[#141414]">
                   {vehicle.year} {vehicle.makeModel}
                 </div>
                 <div className="text-xs text-stone-500">{vehicle.trim}</div>
-                <div className="mt-1 font-mono text-[11px] font-semibold text-[#0f4c3a]">
+                <div className="mt-1 font-mono text-[11px] font-semibold text-[#147d73]">
                   {vehicle.licensePlate}
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 space-y-2 border-b border-[#e7e5e0] pb-4 text-xs">
+            <div className="mt-4 space-y-2 border-b border-[#e5e0d3] pb-4 text-xs">
               <div className="flex justify-between">
                 <span className="text-stone-500">Pickup</span>
                 <span className="font-semibold text-[#141414]">{fmtDateTime(pickupAt)}</span>
@@ -652,7 +652,7 @@ export function BookingFunnelClient({
                   {formatInr(breakdown.securityDeposit)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[#e7e5e0] pt-3 text-sm font-bold text-[#141414]">
+              <div className="flex justify-between border-t border-[#e5e0d3] pt-3 text-sm font-bold text-[#141414]">
                 <span>Total Authorization</span>
                 <span className="font-mono">{formatInr(breakdown.totalDueNow)}</span>
               </div>

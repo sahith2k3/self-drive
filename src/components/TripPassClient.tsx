@@ -133,8 +133,8 @@ export function TripPassClient({
       cls: "bg-amber-100 text-amber-900",
       icon: Clock,
     },
-    confirmed: { label: "Confirmed — Upload Start Photos", cls: "bg-emerald-100 text-[#0f4c3a]", icon: CheckCircle2 },
-    active: { label: "Active Trip • GPS Live", cls: "bg-[#0f4c3a] text-white", icon: Navigation },
+    confirmed: { label: "Confirmed — Upload Start Photos", cls: "bg-emerald-100 text-[#147d73]", icon: CheckCircle2 },
+    active: { label: "Active Trip • GPS Live", cls: "bg-[#147d73] text-white", icon: Navigation },
     completed: { label: "Completed • Invoice Ready", cls: "bg-stone-200 text-stone-800", icon: CheckCircle2 },
     cancelled: { label: "Cancelled", cls: "bg-rose-100 text-rose-800", icon: XCircle },
   }[booking.status];
@@ -163,7 +163,7 @@ export function TripPassClient({
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       {justCreated && (
-        <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-[#0f4c3a] sm:text-sm">
+        <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-[#147d73] sm:text-sm">
           <strong>Booking submitted!</strong> Code{" "}
           <span className="font-mono font-bold">{booking.bookingCode}</span> is awaiting vendor/admin
           approval.
@@ -171,7 +171,7 @@ export function TripPassClient({
       )}
 
       {msg && (
-        <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-[#0f4c3a]">
+        <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-[#147d73]">
           {msg}
         </div>
       )}
@@ -182,9 +182,9 @@ export function TripPassClient({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-3xl border border-[#e7e5e0] bg-white shadow-xs">
+      <div className="overflow-hidden rounded-3xl border border-[#e5e0d3] bg-white shadow-xs">
         {/* Header */}
-        <div className="border-b border-[#e7e5e0] bg-[#faf9f6] p-5 sm:p-6">
+        <div className="border-b border-[#e5e0d3] bg-[#faf7ee] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
@@ -205,12 +205,12 @@ export function TripPassClient({
 
         <div className="space-y-6 p-5 sm:p-6">
           {/* Vehicle + Vendor */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5e0] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e5e0d3] p-4">
             <div className="flex items-center gap-4">
               <img
                 src={booking.vehicle.imageUrl}
                 alt={booking.vehicle.makeModel}
-                className="h-16 w-24 rounded-xl bg-[#f4f2ee] object-cover sm:h-20 sm:w-32"
+                className="h-16 w-24 rounded-xl bg-[#f3efe3] object-cover sm:h-20 sm:w-32"
               />
               <div>
                 <div className="text-base font-semibold text-[#141414]">
@@ -219,7 +219,7 @@ export function TripPassClient({
                 <div className="text-xs text-stone-500">
                   {booking.vehicle.trim} • {booking.vendor.businessName}
                 </div>
-                <div className="mt-1 font-mono text-xs font-semibold text-[#0f4c3a]">
+                <div className="mt-1 font-mono text-xs font-semibold text-[#147d73]">
                   {booking.vehicle.licensePlate}
                 </div>
               </div>
@@ -239,20 +239,20 @@ export function TripPassClient({
 
           {/* Schedule */}
           <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-            <div className="rounded-2xl bg-[#faf9f6] p-4 text-xs">
+            <div className="rounded-2xl bg-[#faf7ee] p-4 text-xs">
               <div className="font-semibold uppercase tracking-wider text-stone-500">Pickup</div>
               <div className="mt-1 text-sm font-semibold text-[#141414]">
                 {fmt(booking.pickupAt)}
               </div>
               <div className="mt-1.5 flex items-start gap-1.5 text-stone-600">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0f4c3a]" />
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#147d73]" />
                 {booking.pickupType === "delivery"
                   ? `Delivery: ${booking.deliveryAddress}`
                   : `${booking.pickupHubLabel} (${BRAND.hubAddress})`}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#faf9f6] p-4 text-xs">
+            <div className="rounded-2xl bg-[#faf7ee] p-4 text-xs">
               <div className="font-semibold uppercase tracking-wider text-stone-500">
                 Return {booking.extendedHours > 0 ? `(Extended +${booking.extendedHours}h)` : ""}
               </div>
@@ -267,10 +267,10 @@ export function TripPassClient({
 
           {/* STEP 4: Mandatory 4 Start-Trip Photos (when confirmed & not yet active) */}
           {booking.status === "confirmed" && (
-            <div className="rounded-2xl border border-[#0f4c3a]/25 bg-[#0f4c3a]/5 p-4 sm:p-5">
+            <div className="rounded-2xl border border-[#147d73]/25 bg-[#147d73]/5 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Camera className="h-4 w-4 text-[#0f4c3a]" />
+                  <Camera className="h-4 w-4 text-[#147d73]" />
                   <h2 className="text-sm font-semibold text-[#141414]">
                     Step 4: Upload 4 Mandatory Start-Trip Photos
                   </h2>
@@ -278,7 +278,7 @@ export function TripPassClient({
                 <button
                   type="button"
                   onClick={() => fillSamplePhotos("start")}
-                  className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]"
+                  className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#147d73]"
                 >
                   Use Sample Photos
                 </button>
@@ -294,7 +294,7 @@ export function TripPassClient({
                     className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white p-3 text-center"
                   >
                     {startPhotos[slot.key] ? (
-                      <CheckCircle2 className="h-5 w-5 text-[#0f4c3a]" />
+                      <CheckCircle2 className="h-5 w-5 text-[#147d73]" />
                     ) : (
                       <Upload className="h-5 w-5 text-stone-400" />
                     )}
@@ -326,7 +326,7 @@ export function TripPassClient({
                       "4 start-trip photos submitted! Vendor/Admin can now approve trip start."
                     )
                   }
-                  className="rounded-xl bg-[#0f4c3a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0a382b]"
+                  className="rounded-xl bg-[#147d73] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0e6159]"
                 >
                   Submit Start Photos
                 </button>
@@ -338,36 +338,36 @@ export function TripPassClient({
           {booking.status === "active" && (
             <div className="space-y-4">
               {/* Live GPS Tracking Card */}
-              <div className="rounded-2xl border border-[#0f4c3a]/25 bg-[#0f4c3a]/5 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#147d73]/25 bg-[#147d73]/5 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Navigation className="h-4 w-4 text-[#0f4c3a]" />
+                    <Navigation className="h-4 w-4 text-[#147d73]" />
                     <h2 className="text-sm font-semibold text-[#141414]">
                       Live Car GPS Tracking
                     </h2>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f4c3a] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#147d73] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                     GPS ACTIVE
                   </span>
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-2.5 text-xs">
-                  <div className="rounded-xl border border-[#e7e5e0] bg-white p-3">
+                  <div className="rounded-xl border border-[#e5e0d3] bg-white p-3">
                     <div className="text-[10px] text-stone-500">Distance Covered</div>
                     <div className="mt-0.5 font-mono text-sm font-bold text-[#141414]">
                       {booking.gpsDistanceKm.toFixed(1)} km
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[#e7e5e0] bg-white p-3">
+                  <div className="rounded-xl border border-[#e5e0d3] bg-white p-3">
                     <div className="text-[10px] text-stone-500">Time Remaining</div>
                     <div className="mt-0.5 font-mono text-sm font-bold text-[#141414]">
                       {remainingHours} hrs
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[#e7e5e0] bg-white p-3">
+                  <div className="rounded-xl border border-[#e5e0d3] bg-white p-3">
                     <div className="text-[10px] text-stone-500">Live Coordinates</div>
-                    <div className="mt-0.5 font-mono text-[11px] font-semibold text-[#0f4c3a]">
+                    <div className="mt-0.5 font-mono text-[11px] font-semibold text-[#147d73]">
                       {booking.gpsLat.toFixed(4)}, {booking.gpsLng.toFixed(4)}
                     </div>
                   </div>
@@ -381,10 +381,10 @@ export function TripPassClient({
               </div>
 
               {/* Extend Trip */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e5e0d3] bg-[#faf7ee] p-4">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141414]">
-                    <PlusCircle className="h-4 w-4 text-[#0f4c3a]" />
+                    <PlusCircle className="h-4 w-4 text-[#147d73]" />
                     Need more time? Extend Trip
                   </div>
                   <div className="text-[11px] text-stone-500">
@@ -396,7 +396,7 @@ export function TripPassClient({
                   <select
                     value={extendHours}
                     onChange={(e) => setExtendHours(Number(e.target.value))}
-                    className="rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 text-xs font-semibold"
+                    className="rounded-xl border border-[#e5e0d3] bg-white px-3 py-2 text-xs font-semibold"
                   >
                     <option value={2}>+2 Hours</option>
                     <option value={4}>+4 Hours</option>
@@ -420,10 +420,10 @@ export function TripPassClient({
               </div>
 
               {/* End Trip 4 Photos */}
-              <div className="rounded-2xl border border-[#e7e5e0] bg-white p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#e5e0d3] bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Camera className="h-4 w-4 text-[#0f4c3a]" />
+                    <Camera className="h-4 w-4 text-[#147d73]" />
                     <h2 className="text-sm font-semibold text-[#141414]">
                       Step 6: End Trip — Upload 4 Return Photos
                     </h2>
@@ -431,7 +431,7 @@ export function TripPassClient({
                   <button
                     type="button"
                     onClick={() => fillSamplePhotos("end")}
-                    className="rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]"
+                    className="rounded-lg border border-[#e5e0d3] bg-[#faf7ee] px-2.5 py-1 text-[11px] font-semibold text-[#147d73]"
                   >
                     Use Sample Photos
                   </button>
@@ -441,10 +441,10 @@ export function TripPassClient({
                   {photoSlots.map((slot) => (
                     <label
                       key={slot.key}
-                      className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center"
+                      className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-[#faf7ee] p-3 text-center"
                     >
                       {endPhotos[slot.key] ? (
-                        <CheckCircle2 className="h-5 w-5 text-[#0f4c3a]" />
+                        <CheckCircle2 className="h-5 w-5 text-[#147d73]" />
                       ) : (
                         <Upload className="h-5 w-5 text-stone-400" />
                       )}
@@ -476,7 +476,7 @@ export function TripPassClient({
                         "4 end-trip photos uploaded! Vendor/Admin will finalize your bill."
                       )
                     }
-                    className="rounded-xl bg-[#0f4c3a] px-4 py-2 text-xs font-semibold text-white"
+                    className="rounded-xl bg-[#147d73] px-4 py-2 text-xs font-semibold text-white"
                   >
                     Submit End Photos
                   </button>
@@ -494,15 +494,15 @@ export function TripPassClient({
           )}
 
           {/* STEP 7: Full Itemized Bill & Invoice */}
-          <div className="rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 sm:p-5">
+          <div className="rounded-2xl border border-[#e5e0d3] bg-[#faf7ee] p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold text-[#141414]">
-                <ShieldCheck className="h-4 w-4 text-[#0f4c3a]" />
+                <ShieldCheck className="h-4 w-4 text-[#147d73]" />
                 Payment &amp; Billing Breakdown
               </div>
               <Link
                 href={`/trips/${booking.bookingCode}/invoice`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f4c3a] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#147d73] hover:underline"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Download / Print Invoice
@@ -552,7 +552,7 @@ export function TripPassClient({
                   <span className="font-mono font-semibold">{formatInr(booking.damageCharge)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-[#e7e5e0] pt-2 text-sm font-bold text-[#141414]">
+              <div className="flex justify-between border-t border-[#e5e0d3] pt-2 text-sm font-bold text-[#141414]">
                 <span>Total Trip Bill</span>
                 <span className="font-mono">{formatInr(totalFinalBill)}</span>
               </div>
@@ -565,7 +565,7 @@ export function TripPassClient({
                     onClick={() =>
                       runAction({ action: "pay_due" }, "Post-trip due paid successfully!")
                     }
-                    className="rounded-lg bg-[#0f4c3a] px-3 py-1.5 text-white"
+                    className="rounded-lg bg-[#147d73] px-3 py-1.5 text-white"
                   >
                     Pay Due Now
                   </button>
@@ -574,14 +574,14 @@ export function TripPassClient({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e7e5e0] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e0d3] pt-4">
             <a
               href={getWhatsAppLink(
                 `Hi ${BRAND.name}, checking on booking ${booking.bookingCode} (${booking.vehicle.makeModel}).`
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0f4c3a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0a382b]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#147d73] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0e6159]"
             >
               <MessageCircle className="h-4 w-4" />
               WhatsApp Support

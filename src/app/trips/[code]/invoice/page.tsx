@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getBookingByCode } from "@/lib/db";
 import { BRAND, formatInr } from "@/lib/brand";
+import { BrandLogo } from "@/components/BrandLogo";
 import { PrintInvoiceButton } from "@/components/PrintInvoiceButton";
 
 export const dynamic = "force-dynamic";
@@ -35,11 +36,12 @@ export default async function InvoicePage({
         <PrintInvoiceButton />
       </div>
 
-      <div className="rounded-3xl border border-[#e7e5e0] bg-white p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e7e5e0] pb-5">
-          <div>
-            <div className="text-lg font-bold text-[#141414]">{BRAND.name} Tax Invoice</div>
-            <div className="mt-1 text-xs text-stone-500">{BRAND.hubAddress}</div>
+      <div className="rounded-3xl border border-[#e5e0d3] bg-white p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#e5e0d3] pb-5">
+          <div className="space-y-2">
+            <BrandLogo variant="navbar" />
+            <div className="text-sm font-bold text-[#141414]">{BRAND.name} Tax Invoice</div>
+            <div className="text-xs text-stone-500">{BRAND.hubAddress}</div>
             <div className="text-xs text-stone-500">Vendor: {b.vendor.businessName}</div>
           </div>
           <div className="text-right">
@@ -71,12 +73,12 @@ export default async function InvoicePage({
 
         <table className="mt-6 w-full text-left text-xs">
           <thead>
-            <tr className="border-y border-[#e7e5e0] bg-[#faf9f6] text-stone-500">
+            <tr className="border-y border-[#e5e0d3] bg-[#faf7ee] text-stone-500">
               <th className="py-2.5 pl-2 font-semibold">Line Item</th>
               <th className="py-2.5 pr-2 text-right font-semibold">Amount</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#e7e5e0]">
+          <tbody className="divide-y divide-[#e5e0d3]">
             <tr>
               <td className="py-3 pl-2">
                 Trip Fare ({b.pricingPlan.toUpperCase()} • incl. 5% GST &amp; {b.extendedHours}h ext.)
@@ -118,7 +120,7 @@ export default async function InvoicePage({
           </tfoot>
         </table>
 
-        <div className="mt-5 rounded-2xl bg-[#faf9f6] p-3.5 text-[11px] text-stone-600">
+        <div className="mt-5 rounded-2xl bg-[#faf7ee] p-3.5 text-[11px] text-stone-600">
           Payment collected by Platform Admin • Vendor Net Payable:{" "}
           <span className="font-mono font-semibold">{formatInr(b.vendorPayableAmount)}</span> (
           {b.settlementStatus.toUpperCase()}).

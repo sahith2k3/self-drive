@@ -1,6 +1,6 @@
 import type { MileagePlanId, PickupType, PricingPlanType, ProtectionTierId } from "./pricing";
 
-export type VehicleCategory = "SUV" | "Sedan" | "Hatchback" | "EV" | "Luxury";
+export type VehicleCategory = "SUV" | "MPV" | "Sedan" | "Hatchback" | "EV" | "Luxury";
 export type VehicleStatus = "active" | "maintenance" | "retired";
 export type ApprovalStatus = "approved" | "pending" | "rejected";
 
@@ -66,7 +66,7 @@ export interface Vehicle {
   licensePlate: string;
   category: VehicleCategory;
   transmission: "Automatic" | "Manual";
-  fuelType: "Petrol" | "Diesel" | "Hybrid" | "Electric";
+  fuelType: "Petrol" | "Diesel" | "Petrol + CNG" | "Hybrid" | "Electric";
   seats: number;
   luggageBags: number;
   hourlyRate: number;

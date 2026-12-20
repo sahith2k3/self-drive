@@ -169,8 +169,8 @@ export function AccountClient({
   if (!customer) {
     return (
       <div className="mx-auto max-w-md px-4 py-10 sm:py-16">
-        <div className="rounded-3xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0f4c3a]/10 text-[#0f4c3a]">
+        <div className="rounded-3xl border border-[#e5e0d3] bg-white p-6 shadow-xs sm:p-8">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#147d73]/10 text-[#147d73]">
             <Phone className="h-5 w-5" />
           </div>
           <h1 className="mt-4 text-xl font-semibold text-[#141414] sm:text-2xl">
@@ -189,7 +189,7 @@ export function AccountClient({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98450 XXXXX"
-                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                 required
               />
             </div>
@@ -204,29 +204,29 @@ export function AccountClient({
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="123456"
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 font-mono text-sm outline-none focus:border-[#147d73]"
                   required
                 />
               </div>
             )}
 
-            {authMsg && <p className="text-xs font-medium text-[#0f4c3a]">{authMsg}</p>}
+            {authMsg && <p className="text-xs font-medium text-[#147d73]">{authMsg}</p>}
             {authErr && <p className="text-xs font-medium text-rose-600">{authErr}</p>}
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#0f4c3a] py-3 text-sm font-semibold text-white hover:bg-[#0a382b]"
+              className="w-full rounded-xl bg-[#147d73] py-3 text-sm font-semibold text-white hover:bg-[#0e6159]"
             >
               {otpSent ? "Verify & Sign In" : "Send OTP"}
             </button>
           </form>
 
-          <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf9f6] p-3 text-xs text-stone-600">
+          <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf7ee] p-3 text-xs text-stone-600">
             <span>Test Demo Driver (+91 98801 44210)</span>
             <button
               type="button"
               onClick={fillDemoCustomer}
-              className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]"
+              className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#147d73]"
             >
               Auto-fill
             </button>
@@ -245,7 +245,7 @@ export function AccountClient({
 
   const kycBadge =
     customer.kycStatus === "verified"
-      ? { cls: "bg-emerald-100 text-[#0f4c3a]", icon: CheckCircle2, label: "KYC Verified" }
+      ? { cls: "bg-emerald-100 text-[#147d73]", icon: CheckCircle2, label: "KYC Verified" }
       : customer.kycStatus === "rejected"
         ? { cls: "bg-rose-100 text-rose-800", icon: ShieldAlert, label: "KYC Rejected" }
         : { cls: "bg-amber-100 text-amber-900", icon: Clock, label: "KYC Pending" };
@@ -275,7 +275,7 @@ export function AccountClient({
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e0] bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:text-rose-700"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e0d3] bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:text-rose-700"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out
@@ -286,10 +286,10 @@ export function AccountClient({
         {/* Profile & KYC Upload */}
         <form
           onSubmit={handleSaveProfile}
-          className="space-y-4 rounded-3xl border border-[#e7e5e0] bg-white p-5 lg:col-span-5"
+          className="space-y-4 rounded-3xl border border-[#e5e0d3] bg-white p-5 lg:col-span-5"
         >
           <div className="flex items-center gap-2">
-            <UserCheck className="h-4 w-4 text-[#0f4c3a]" />
+            <UserCheck className="h-4 w-4 text-[#147d73]" />
             <h2 className="text-base font-semibold text-[#141414]">Profile &amp; KYC Docs</h2>
           </div>
 
@@ -299,7 +299,7 @@ export function AccountClient({
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 text-sm"
               required
             />
           </div>
@@ -310,7 +310,7 @@ export function AccountClient({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 text-sm"
             />
           </div>
 
@@ -320,7 +320,7 @@ export function AccountClient({
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 text-sm"
               >
                 {cities.map((c) => (
                   <option key={c} value={c}>
@@ -336,7 +336,7 @@ export function AccountClient({
                 onChange={(e) =>
                   setGovtIdType(e.target.value as "Aadhaar" | "Passport" | "Voter ID")
                 }
-                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 text-sm"
               >
                 <option value="Aadhaar">Aadhaar</option>
                 <option value="Passport">Passport</option>
@@ -354,14 +354,14 @@ export function AccountClient({
               value={licenseNumber}
               onChange={(e) => setLicenseNumber(e.target.value)}
               placeholder="KA03 20190045128"
-              className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 font-mono text-sm uppercase"
+              className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 font-mono text-sm uppercase"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf7ee] p-3 text-center">
               {licensePath ? (
-                <FileCheck2 className="h-5 w-5 text-[#0f4c3a]" />
+                <FileCheck2 className="h-5 w-5 text-[#147d73]" />
               ) : (
                 <Upload className="h-5 w-5 text-stone-400" />
               )}
@@ -376,9 +376,9 @@ export function AccountClient({
               />
             </label>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf9f6] p-3 text-center">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-[#faf7ee] p-3 text-center">
               {govtIdPath ? (
-                <FileCheck2 className="h-5 w-5 text-[#0f4c3a]" />
+                <FileCheck2 className="h-5 w-5 text-[#147d73]" />
               ) : (
                 <Upload className="h-5 w-5 text-stone-400" />
               )}
@@ -398,7 +398,7 @@ export function AccountClient({
             </label>
           </div>
 
-          {authMsg && <p className="text-xs font-semibold text-[#0f4c3a]">{authMsg}</p>}
+          {authMsg && <p className="text-xs font-semibold text-[#147d73]">{authMsg}</p>}
 
           <button
             type="submit"
@@ -410,7 +410,7 @@ export function AccountClient({
         </form>
 
         {/* Booking History */}
-        <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 lg:col-span-7">
+        <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-[#141414]">Booking History</h2>
             <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
@@ -422,7 +422,7 @@ export function AccountClient({
                   className={`rounded-full px-3 py-1 text-[11px] font-semibold capitalize ${
                     historyFilter === tab
                       ? "bg-[#141414] text-white"
-                      : "border border-[#e7e5e0] text-stone-600"
+                      : "border border-[#e5e0d3] text-stone-600"
                   }`}
                 >
                   {tab}
@@ -433,9 +433,9 @@ export function AccountClient({
 
           <div className="mt-4 space-y-3">
             {filteredBookings.length === 0 ? (
-              <div className="rounded-2xl bg-[#faf9f6] p-6 text-center text-xs text-stone-500">
+              <div className="rounded-2xl bg-[#faf7ee] p-6 text-center text-xs text-stone-500">
                 No bookings in this category.{" "}
-                <Link href="/" className="font-semibold text-[#0f4c3a] underline">
+                <Link href="/" className="font-semibold text-[#147d73] underline">
                   Browse cars →
                 </Link>
               </div>
@@ -444,20 +444,20 @@ export function AccountClient({
                 <Link
                   key={b.id}
                   href={`/trips/${b.bookingCode}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#e7e5e0] p-3.5 hover:border-[#0f4c3a]"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#e5e0d3] p-3.5 hover:border-[#147d73]"
                 >
                   <div className="flex items-center gap-3">
                     <img
                       src={b.vehicle.imageUrl}
                       alt={b.vehicle.makeModel}
-                      className="h-12 w-16 rounded-lg bg-[#f4f2ee] object-cover"
+                      className="h-12 w-16 rounded-lg bg-[#f3efe3] object-cover"
                     />
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-xs font-bold text-[#141414]">
                           {b.bookingCode}
                         </span>
-                        <span className="rounded-full bg-[#faf9f6] px-2 py-0.5 text-[10px] font-semibold uppercase text-stone-700">
+                        <span className="rounded-full bg-[#faf7ee] px-2 py-0.5 text-[10px] font-semibold uppercase text-stone-700">
                           {b.status.replace("_", " ")}
                         </span>
                       </div>
@@ -477,7 +477,7 @@ export function AccountClient({
                     <div className="font-mono text-sm font-bold text-[#141414]">
                       {formatInr(b.rentalAmount)}
                     </div>
-                    <div className="text-[11px] font-semibold text-[#0f4c3a]">Manage →</div>
+                    <div className="text-[11px] font-semibold text-[#147d73]">Manage →</div>
                   </div>
                 </Link>
               ))

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="oc-icon-grad" x1="12" y1="10" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E9F9B" />
+      <stop offset="50%" stop-color="#28BF94" />
+      <stop offset="100%" stop-color="#43DC85" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#FAF6EA" />
+  <path
+    d="M24 46C17 46 13 50 13 55C13 60 17 62 22 62H28M92 62H98C103 62 107 60 107 55C107 50 103 46 96 46H87C82 29 72 20 60 20C48 20 38 29 33 46H24Z"
+    stroke="url(#oc-icon-grad)"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path d="M40 44C43 32 51 27 60 27C69 27 77 32 80 44H40Z" stroke="url(#oc-icon-grad)" stroke-width="3.8" stroke-linejoin="round" />
+  <path d="M58 28V44" stroke="url(#oc-icon-grad)" stroke-width="3.5" stroke-linecap="round" />
+  <circle cx="38" cy="61" r="9" fill="#FAF6EA" stroke="url(#oc-icon-grad)" stroke-width="4.2" />
+  <circle cx="82" cy="61" r="9" fill="#FAF6EA" stroke="url(#oc-icon-grad)" stroke-width="4.2" />
+  <path d="M48 62H72" stroke="url(#oc-icon-grad)" stroke-width="4" stroke-linecap="round" />
+  <path
+    d="M24 70C28 84 41 96 60 107C79 96 92 84 96 70L89 65C85 70 78 72 73 67C67 73 63 73 60 69C57 73 53 73 47 67C42 72 35 70 31 65L24 70Z"
+    stroke="url(#oc-icon-grad)"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path d="M38 83L52 73L60 80L70 74L80 81" stroke="url(#oc-icon-grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M63 83V99M63 86L58 90M63 86L68 90M63 91L57 96M63 91L69 96" stroke="url(#oc-icon-grad)" stroke-width="2.1" stroke-linecap="round" />
+</svg>

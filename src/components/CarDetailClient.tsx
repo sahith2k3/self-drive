@@ -241,8 +241,8 @@ export function CarDetailClient({
       <div className="mt-4 grid gap-6 lg:mt-5 lg:grid-cols-12 lg:gap-8">
         {/* Left 7 Columns */}
         <div className="space-y-6 lg:col-span-7 lg:space-y-7">
-          <div className="overflow-hidden rounded-3xl border border-[#e7e5e0] bg-white">
-            <div className="relative aspect-[16/10] bg-[#f4f2ee]">
+          <div className="overflow-hidden rounded-3xl border border-[#e5e0d3] bg-white">
+            <div className="relative aspect-[16/10] bg-[#f3efe3]">
               <img
                 src={
                   activePhoto === "interior"
@@ -260,7 +260,7 @@ export function CarDetailClient({
                   {vehicle.licensePlate}
                 </span>
               </div>
-              <div className="absolute bottom-3 right-3 flex rounded-full border border-[#e7e5e0] bg-white/95 p-0.5 text-[11px] font-semibold shadow-xs">
+              <div className="absolute bottom-3 right-3 flex rounded-full border border-[#e5e0d3] bg-white/95 p-0.5 text-[11px] font-semibold shadow-xs">
                 <button
                   type="button"
                   onClick={() => setActivePhoto("exterior")}
@@ -292,7 +292,7 @@ export function CarDetailClient({
                     {vehicle.trim} • {vehicle.color} • {vehicle.city}
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-2.5 py-1 text-xs font-semibold text-stone-800">
+                <div className="inline-flex items-center gap-1 rounded-full bg-[#faf7ee] px-2.5 py-1 text-xs font-semibold text-stone-800">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   {vehicle.rating.toFixed(1)} ({vehicle.tripCount})
                 </div>
@@ -300,12 +300,12 @@ export function CarDetailClient({
 
               {/* Vendor & Compliance Strip */}
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f4c3a]/8 px-3 py-1 font-semibold text-[#0f4c3a]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#147d73]/8 px-3 py-1 font-semibold text-[#147d73]">
                   <Store className="h-3.5 w-3.5" />
-                  {vehicle.vendorName || "Own Cars Flagship Garage"} ({(vehicle.vendorRating ?? 4.9).toFixed(1)}★)
+                  {vehicle.vendorName || "OWNCARS Flagship Garage"} ({(vehicle.vendorRating ?? 4.9).toFixed(1)}★)
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-3 py-1 font-medium text-stone-700">
-                  <FileCheck2 className="h-3.5 w-3.5 text-[#0f4c3a]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#faf7ee] px-3 py-1 font-medium text-stone-700">
+                  <FileCheck2 className="h-3.5 w-3.5 text-[#147d73]" />
                   RC • Insurance • PUC Verified
                 </span>
               </div>
@@ -315,23 +315,23 @@ export function CarDetailClient({
               </p>
 
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-6 sm:grid-cols-4 sm:gap-3">
-                <div className="rounded-2xl bg-[#faf9f6] p-3">
-                  <Gauge className="h-4 w-4 text-[#0f4c3a]" />
+                <div className="rounded-2xl bg-[#faf7ee] p-3">
+                  <Gauge className="h-4 w-4 text-[#147d73]" />
                   <div className="mt-1 text-[10px] text-stone-500">Gearbox</div>
                   <div className="text-xs font-semibold text-[#141414]">{vehicle.transmission}</div>
                 </div>
-                <div className="rounded-2xl bg-[#faf9f6] p-3">
-                  <Fuel className="h-4 w-4 text-[#0f4c3a]" />
+                <div className="rounded-2xl bg-[#faf7ee] p-3">
+                  <Fuel className="h-4 w-4 text-[#147d73]" />
                   <div className="mt-1 text-[10px] text-stone-500">Fuel</div>
                   <div className="text-xs font-semibold text-[#141414]">{vehicle.fuelType}</div>
                 </div>
-                <div className="rounded-2xl bg-[#faf9f6] p-3">
-                  <Users className="h-4 w-4 text-[#0f4c3a]" />
+                <div className="rounded-2xl bg-[#faf7ee] p-3">
+                  <Users className="h-4 w-4 text-[#147d73]" />
                   <div className="mt-1 text-[10px] text-stone-500">Seats</div>
                   <div className="text-xs font-semibold text-[#141414]">{vehicle.seats} Adults</div>
                 </div>
-                <div className="rounded-2xl bg-[#faf9f6] p-3">
-                  <Luggage className="h-4 w-4 text-[#0f4c3a]" />
+                <div className="rounded-2xl bg-[#faf7ee] p-3">
+                  <Luggage className="h-4 w-4 text-[#147d73]" />
                   <div className="mt-1 text-[10px] text-stone-500">KM Limit</div>
                   <div className="text-xs font-semibold text-[#141414]">
                     {vehicle.kmLimitDaily}/d (₹{vehicle.extraKmRate}/km)
@@ -343,9 +343,9 @@ export function CarDetailClient({
                 {vehicle.highlights.map((feat) => (
                   <span
                     key={feat}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e0] bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e5e0d3] bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700"
                   >
-                    <Check className="h-3 w-3 text-[#0f4c3a]" />
+                    <Check className="h-3 w-3 text-[#147d73]" />
                     {feat}
                   </span>
                 ))}
@@ -354,7 +354,7 @@ export function CarDetailClient({
           </div>
 
           {/* Pricing Plan Selector (Hourly / Daily / Package / Outstation) */}
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
             <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
               1. Pricing Plan (Hourly / Daily / Outstation / Pack)
             </h2>
@@ -377,12 +377,12 @@ export function CarDetailClient({
                     onClick={() => setPricingPlan(opt.id)}
                     className={`rounded-2xl border p-3 text-left transition-all ${
                       active
-                        ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
-                        : "border-[#e7e5e0] bg-white hover:border-stone-400"
+                        ? "border-[#147d73] bg-[#147d73]/5 ring-1 ring-[#147d73]"
+                        : "border-[#e5e0d3] bg-white hover:border-stone-400"
                     }`}
                   >
                     <div className="text-xs font-semibold text-[#141414]">{opt.label}</div>
-                    <div className="mt-1 font-mono text-xs font-bold text-[#0f4c3a]">
+                    <div className="mt-1 font-mono text-xs font-bold text-[#147d73]">
                       {displayRate}
                     </div>
                     <div className="mt-1 text-[10px] text-stone-500">{opt.subtitle}</div>
@@ -393,7 +393,7 @@ export function CarDetailClient({
           </div>
 
           {/* Mobile Quick Trip Dates Card */}
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 lg:hidden">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-4 lg:hidden">
             <div className="mt-1 space-y-3">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
@@ -403,7 +403,7 @@ export function CarDetailClient({
                   type="datetime-local"
                   value={pickupInput}
                   onChange={(e) => setPickupInput(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm font-medium outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 text-sm font-medium outline-none"
                 />
               </div>
               <div>
@@ -414,7 +414,7 @@ export function CarDetailClient({
                   type="datetime-local"
                   value={returnInput}
                   onChange={(e) => setReturnInput(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-sm font-medium outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 text-sm font-medium outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -423,8 +423,8 @@ export function CarDetailClient({
                   onClick={() => setPickupType("hub")}
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
                     pickupType === "hub"
-                      ? "border-[#0f4c3a] bg-[#0f4c3a]/8 text-[#0f4c3a]"
-                      : "border-[#e7e5e0] text-stone-600"
+                      ? "border-[#147d73] bg-[#147d73]/8 text-[#147d73]"
+                      : "border-[#e5e0d3] text-stone-600"
                   }`}
                 >
                   Hub Pickup (Free)
@@ -434,8 +434,8 @@ export function CarDetailClient({
                   onClick={() => setPickupType("delivery")}
                   className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
                     pickupType === "delivery"
-                      ? "border-[#0f4c3a] bg-[#0f4c3a]/8 text-[#0f4c3a]"
-                      : "border-[#e7e5e0] text-stone-600"
+                      ? "border-[#147d73] bg-[#147d73]/8 text-[#147d73]"
+                      : "border-[#e5e0d3] text-stone-600"
                   }`}
                 >
                   Delivery (+₹{BRAND.deliveryFeeInr})
@@ -445,7 +445,7 @@ export function CarDetailClient({
 
             <div className="mt-3">
               {effectiveAvailability.available ? (
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#0f4c3a]">
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#147d73]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   Available for selected dates
                 </div>
@@ -459,10 +459,10 @@ export function CarDetailClient({
           </div>
 
           {/* 14-Day Calendar */}
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-[#0f4c3a]" />
+                <CalendarDays className="h-4 w-4 text-[#147d73]" />
                 <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
                   14-Day Live Calendar
                 </h2>
@@ -496,14 +496,14 @@ export function CarDetailClient({
             </div>
 
             {busyWindows.length > 0 && (
-              <div className="mt-4 space-y-1.5 border-t border-[#e7e5e0] pt-3">
+              <div className="mt-4 space-y-1.5 border-t border-[#e5e0d3] pt-3">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                   Reserved Windows (+{vehicle.turnaroundBufferMins}m buffer)
                 </div>
                 {busyWindows.map((w, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-wrap items-center justify-between gap-1 rounded-lg bg-[#faf9f6] px-3 py-1.5 text-xs text-stone-700"
+                    className="flex flex-wrap items-center justify-between gap-1 rounded-lg bg-[#faf7ee] px-3 py-1.5 text-xs text-stone-700"
                   >
                     <span>
                       {formatShortDate(w.startAt)} → {formatShortDate(w.endAt)}
@@ -517,7 +517,7 @@ export function CarDetailClient({
 
           {/* Mileage Plan Selector (relevant for Daily / Outstation) */}
           {(pricingPlan === "daily" || pricingPlan === "outstation") && (
-            <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+            <div className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
               <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
                 2. Kilometre Plan
               </h2>
@@ -531,8 +531,8 @@ export function CarDetailClient({
                       onClick={() => setMileagePlan(plan.id)}
                       className={`rounded-2xl border p-3.5 text-left transition-all sm:p-4 ${
                         selected
-                          ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
-                          : "border-[#e7e5e0] bg-white hover:border-stone-400"
+                          ? "border-[#147d73] bg-[#147d73]/5 ring-1 ring-[#147d73]"
+                          : "border-[#e5e0d3] bg-white hover:border-stone-400"
                       }`}
                     >
                       <div className="flex items-center justify-between sm:block">
@@ -543,7 +543,7 @@ export function CarDetailClient({
                             : `+${formatInr(plan.extraPerDayInr)}/d`}
                         </div>
                       </div>
-                      <div className="mt-1 text-xs font-medium text-[#0f4c3a]">
+                      <div className="mt-1 text-xs font-medium text-[#147d73]">
                         {plan.kmPerDayLabel}
                       </div>
                     </button>
@@ -554,9 +554,9 @@ export function CarDetailClient({
           )}
 
           {/* Protection Tier Selector */}
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-6">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-6">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-[#0f4c3a]" />
+              <Shield className="h-4 w-4 text-[#147d73]" />
               <h2 className="text-sm font-semibold text-[#141414] sm:text-base">
                 3. Damage Protection
               </h2>
@@ -571,13 +571,13 @@ export function CarDetailClient({
                     onClick={() => setProtectionTier(tier.id)}
                     className={`rounded-2xl border p-3.5 text-left transition-all sm:p-4 ${
                       selected
-                        ? "border-[#0f4c3a] bg-[#0f4c3a]/5 ring-1 ring-[#0f4c3a]"
-                        : "border-[#e7e5e0] bg-white hover:border-stone-400"
+                        ? "border-[#147d73] bg-[#147d73]/5 ring-1 ring-[#147d73]"
+                        : "border-[#e5e0d3] bg-white hover:border-stone-400"
                     }`}
                   >
                     <div className="flex items-center justify-between sm:block">
                       <div className="text-xs font-semibold text-[#141414]">{tier.label}</div>
-                      <div className="font-mono text-xs font-bold text-[#0f4c3a] sm:mt-1">
+                      <div className="font-mono text-xs font-bold text-[#147d73] sm:mt-1">
                         {tier.extraPerDayInr === 0
                           ? "Included"
                           : `+${formatInr(tier.extraPerDayInr)}/d`}
@@ -595,8 +595,8 @@ export function CarDetailClient({
 
         {/* Desktop Sticky Right Sidebar */}
         <div className="hidden lg:col-span-5 lg:block">
-          <div className="sticky top-24 rounded-3xl border border-[#e7e5e0] bg-white p-6 shadow-sm">
-            <div className="flex items-baseline justify-between border-b border-[#e7e5e0] pb-4">
+          <div className="sticky top-24 rounded-3xl border border-[#e5e0d3] bg-white p-6 shadow-sm">
+            <div className="flex items-baseline justify-between border-b border-[#e5e0d3] pb-4">
               <div>
                 <span className="font-mono text-2xl font-bold text-[#141414]">
                   {formatInr(vehicle.baseDailyRate)}
@@ -617,7 +617,7 @@ export function CarDetailClient({
                   type="datetime-local"
                   value={pickupInput}
                   onChange={(e) => setPickupInput(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm font-medium outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2.5 text-sm font-medium outline-none focus:border-[#147d73]"
                 />
               </div>
 
@@ -629,7 +629,7 @@ export function CarDetailClient({
                   type="datetime-local"
                   value={returnInput}
                   onChange={(e) => setReturnInput(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 text-sm font-medium outline-none focus:border-[#0f4c3a]"
+                  className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2.5 text-sm font-medium outline-none focus:border-[#147d73]"
                 />
               </div>
 
@@ -643,8 +643,8 @@ export function CarDetailClient({
                     onClick={() => setPickupType("hub")}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
                       pickupType === "hub"
-                        ? "border-[#0f4c3a] bg-[#0f4c3a]/8 text-[#0f4c3a]"
-                        : "border-[#e7e5e0] text-stone-600"
+                        ? "border-[#147d73] bg-[#147d73]/8 text-[#147d73]"
+                        : "border-[#e5e0d3] text-stone-600"
                     }`}
                   >
                     Hub Pickup (Free)
@@ -654,8 +654,8 @@ export function CarDetailClient({
                     onClick={() => setPickupType("delivery")}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
                       pickupType === "delivery"
-                        ? "border-[#0f4c3a] bg-[#0f4c3a]/8 text-[#0f4c3a]"
-                        : "border-[#e7e5e0] text-stone-600"
+                        ? "border-[#147d73] bg-[#147d73]/8 text-[#147d73]"
+                        : "border-[#e5e0d3] text-stone-600"
                     }`}
                   >
                     Doorstep (+₹{BRAND.deliveryFeeInr})
@@ -663,7 +663,7 @@ export function CarDetailClient({
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-xs">
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-xs">
                 <span className="font-medium text-stone-700">
                   Add Child Safety Seat (+{formatInr(CHILD_SEAT_PER_DAY_INR)}/day)
                 </span>
@@ -671,7 +671,7 @@ export function CarDetailClient({
                   type="checkbox"
                   checked={childSeat}
                   onChange={(e) => setChildSeat(e.target.checked)}
-                  className="h-4 w-4 accent-[#0f4c3a]"
+                  className="h-4 w-4 accent-[#147d73]"
                 />
               </label>
             </div>
@@ -682,7 +682,7 @@ export function CarDetailClient({
                   Checking exact car availability...
                 </div>
               ) : effectiveAvailability.available ? (
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#0f4c3a]">
+                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#147d73]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   Selected dates are open! Includes {vehicle.turnaroundBufferMins}-min buffer.
                 </div>
@@ -694,7 +694,7 @@ export function CarDetailClient({
               )}
             </div>
 
-            <div className="mt-5 space-y-2 border-t border-[#e7e5e0] pt-4 text-xs text-stone-600">
+            <div className="mt-5 space-y-2 border-t border-[#e5e0d3] pt-4 text-xs text-stone-600">
               <div className="flex justify-between">
                 <span>
                   Base ({pricingPlan.replace("_", " ").toUpperCase()} • {breakdown.totalHours}h /{" "}
@@ -706,7 +706,7 @@ export function CarDetailClient({
               </div>
 
               {breakdown.multiDayDiscountAmount > 0 && (
-                <div className="flex justify-between text-[#0f4c3a]">
+                <div className="flex justify-between text-[#147d73]">
                   <span>Multi-day discount ({breakdown.multiDayDiscountPercent}% off)</span>
                   <span className="font-mono font-semibold">
                     −{formatInr(breakdown.multiDayDiscountAmount)}
@@ -755,7 +755,7 @@ export function CarDetailClient({
                 <span className="font-mono text-[#141414]">{formatInr(breakdown.gstAmount)}</span>
               </div>
 
-              <div className="flex justify-between border-t border-[#e7e5e0] pt-2.5 text-sm font-semibold text-[#141414]">
+              <div className="flex justify-between border-t border-[#e5e0d3] pt-2.5 text-sm font-semibold text-[#141414]">
                 <span>Trip Rental Total</span>
                 <span className="font-mono">{formatInr(breakdown.rentalTotal)}</span>
               </div>
@@ -772,13 +772,13 @@ export function CarDetailClient({
               type="button"
               disabled={!effectiveAvailability.available || effectiveAvailability.checking}
               onClick={handleProceedToCheckout}
-              className="mt-5 w-full rounded-xl bg-[#0f4c3a] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0a382b] disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="mt-5 w-full rounded-xl bg-[#147d73] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0e6159] disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               Continue to KYC &amp; Booking →
             </button>
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
-              <MapPin className="h-3.5 w-3.5 text-[#0f4c3a]" />
+              <MapPin className="h-3.5 w-3.5 text-[#147d73]" />
               Vendor/Admin verifies Driving License before handover.
             </p>
           </div>
@@ -786,7 +786,7 @@ export function CarDetailClient({
       </div>
 
       {/* Mobile Sticky Bottom Checkout Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e7e5e0] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e5e0d3] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-medium text-stone-500">
@@ -800,7 +800,7 @@ export function CarDetailClient({
             type="button"
             disabled={!effectiveAvailability.available || effectiveAvailability.checking}
             onClick={handleProceedToCheckout}
-            className="rounded-xl bg-[#0f4c3a] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0a382b] disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="rounded-xl bg-[#147d73] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0e6159] disabled:cursor-not-allowed disabled:bg-stone-300"
           >
             {effectiveAvailability.available ? "Book Now →" : "Unavailable"}
           </button>

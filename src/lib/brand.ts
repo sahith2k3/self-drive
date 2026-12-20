@@ -1,6 +1,7 @@
 export const BRAND = {
-  name: "Own Cars",
-  tagline: "Curated Self-Drive Cars. Zero Counter Lines. Exact Car Guaranteed.",
+  name: "OWNCARS",
+  motto: "Keep Moving",
+  tagline: "Keep Moving • Curated Self-Drive Cars. Zero Counter Lines. Exact Car Guaranteed.",
   city: "Bengaluru",
   hubAddress: "Indiranagar 100ft Road, HAL 2nd Stage, Bengaluru 560038",
   hubHours: "7:00 AM – 10:00 PM Daily",

@@ -454,8 +454,8 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
   if (!authed) {
     return (
       <div className="mx-auto max-w-md px-4 py-10 sm:py-16">
-        <div className="rounded-3xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0f4c3a]/10 text-[#0f4c3a]">
+        <div className="rounded-3xl border border-[#e5e0d3] bg-white p-6 shadow-xs sm:p-8">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#147d73]/10 text-[#147d73]">
             <Lock className="h-5 w-5" />
           </div>
           <h1 className="mt-4 text-xl font-semibold text-[#141414] sm:text-2xl">
@@ -474,7 +474,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="admin"
-                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                 required
               />
             </div>
@@ -487,7 +487,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-sm outline-none focus:border-[#0f4c3a]"
+                className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3.5 py-2.5 text-sm outline-none focus:border-[#147d73]"
                 required
               />
             </div>
@@ -496,13 +496,13 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#0f4c3a] py-3 text-sm font-semibold text-white hover:bg-[#0a382b]"
+              className="w-full rounded-xl bg-[#147d73] py-3 text-sm font-semibold text-white hover:bg-[#0e6159]"
             >
               Sign In as Super Admin
             </button>
           </form>
 
-          <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf9f6] p-3 text-xs text-stone-600">
+          <div className="mt-5 flex items-center justify-between gap-2 rounded-xl bg-[#faf7ee] p-3 text-xs text-stone-600">
             <div>
               Demo: <span className="font-mono font-bold text-[#141414]">admin</span> /{" "}
               <span className="font-mono font-bold text-[#141414]">owncars1234</span>
@@ -514,7 +514,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 setPassword("owncars1234");
                 setAuthError("");
               }}
-              className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0f4c3a]"
+              className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#147d73]"
             >
               Auto-fill
             </button>
@@ -561,7 +561,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
           <button
             type="button"
             onClick={fetchOverview}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 text-xs font-semibold text-stone-700"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e0d3] bg-white px-3 py-2 text-xs font-semibold text-stone-700"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -569,7 +569,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:text-rose-700"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e0d3] bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:text-rose-700"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out
@@ -581,7 +581,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
         <div
           className={`mt-4 flex items-center justify-between rounded-2xl px-4 py-3 text-xs font-semibold ${
             banner.type === "ok"
-              ? "border border-emerald-200 bg-emerald-50 text-[#0f4c3a]"
+              ? "border border-emerald-200 bg-emerald-50 text-[#147d73]"
               : "border border-rose-200 bg-rose-50 text-rose-800"
           }`}
         >
@@ -594,40 +594,40 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
 
       {/* KPIs */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5">
+        <div className="rounded-2xl border border-[#e5e0d3] bg-white p-3.5">
           <div className="text-[11px] text-stone-500">Active Cars</div>
           <div className="mt-1 font-mono text-lg font-bold text-[#141414]">
             {data?.vehicles.filter((v) => v.status === "active" && v.approvalStatus === "approved").length ?? 0}/
             {data?.vehicles.length ?? 0}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5">
+        <div className="rounded-2xl border border-[#e5e0d3] bg-white p-3.5">
           <div className="text-[11px] text-stone-500">Bookings</div>
           <div className="mt-1 font-mono text-lg font-bold text-[#141414]">
             {data?.bookings.length ?? 0}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5">
+        <div className="rounded-2xl border border-[#e5e0d3] bg-white p-3.5">
           <div className="text-[11px] text-stone-500">Users</div>
           <div className="mt-1 font-mono text-lg font-bold text-[#141414]">
             {data?.customers.length ?? 0}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5">
+        <div className="rounded-2xl border border-[#e5e0d3] bg-white p-3.5">
           <div className="text-[11px] text-stone-500">Vendors</div>
           <div className="mt-1 font-mono text-lg font-bold text-[#141414]">
             {data?.vendors.length ?? 0}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#e7e5e0] bg-white p-3.5">
+        <div className="rounded-2xl border border-[#e5e0d3] bg-white p-3.5">
           <div className="text-[11px] text-stone-500">Gross Revenue</div>
           <div className="mt-1 font-mono text-lg font-bold text-[#141414]">
             {formatInr(confirmedRevenue)}
           </div>
         </div>
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5">
-          <div className="text-[11px] text-[#0f4c3a]">Admin Commission</div>
-          <div className="mt-1 font-mono text-lg font-bold text-[#0f4c3a]">
+          <div className="text-[11px] text-[#147d73]">Admin Commission</div>
+          <div className="mt-1 font-mono text-lg font-bold text-[#147d73]">
             {formatInr(adminCommTotal)}
           </div>
         </div>
@@ -635,14 +635,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
 
       {/* Master Gantt Calendar */}
       {data && (
-        <div className="mt-5 rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:mt-7 sm:p-5">
+        <div className="mt-5 rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:mt-7 sm:p-5">
           <button
             type="button"
             onClick={() => setMobileGanttOpen((o) => !o)}
             className="flex w-full items-center justify-between gap-2 md:hidden"
           >
             <span className="flex items-center gap-2 text-sm font-semibold text-[#141414]">
-              <CalendarRange className="h-4 w-4 text-[#0f4c3a]" />
+              <CalendarRange className="h-4 w-4 text-[#147d73]" />
               Fleet Master Calendar (14d)
             </span>
             <ChevronDown
@@ -655,7 +655,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
           <div className={`${mobileGanttOpen ? "mt-4 block" : "hidden"} md:block`}>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
               <div className="hidden items-center gap-2 md:flex">
-                <CalendarRange className="h-4 w-4 text-[#0f4c3a]" />
+                <CalendarRange className="h-4 w-4 text-[#147d73]" />
                 <h2 className="text-base font-semibold text-[#141414]">
                   Master Fleet Availability (14 Days)
                 </h2>
@@ -665,7 +665,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   <span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> Pending
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#0f4c3a]" /> Confirmed
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#147d73]" /> Confirmed
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2.5 w-2.5 rounded-sm bg-[#141414]" /> Active
@@ -679,7 +679,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-y border-[#e7e5e0] bg-[#faf9f6]">
+                  <tr className="border-y border-[#e5e0d3] bg-[#faf7ee]">
                     <th className="w-48 px-3 py-2 font-semibold text-stone-600">Vehicle</th>
                     {ganttDays.map((d) => (
                       <th
@@ -691,7 +691,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e7e5e0]">
+                <tbody className="divide-y divide-[#e5e0d3]">
                   {data.vehicles
                     .filter((v) => v.status !== "retired")
                     .map((veh) => (
@@ -727,7 +727,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                                 ? "bg-amber-400 text-amber-950 font-bold"
                                 : booking.status === "active"
                                   ? "bg-[#141414] text-white font-bold"
-                                  : "bg-[#0f4c3a] text-white font-bold";
+                                  : "bg-[#147d73] text-white font-bold";
                           } else if (block) {
                             cellLabel = "BLK";
                             cellClass = "bg-rose-500 text-white font-bold";
@@ -773,7 +773,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ${
               tab === t.id
                 ? "bg-[#141414] text-white"
-                : "border border-[#e7e5e0] bg-white text-stone-600"
+                : "border border-[#e5e0d3] bg-white text-stone-600"
             }`}
           >
             {t.label}
@@ -785,14 +785,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
       {tab === "queue" && data && (
         <div className="mt-4 space-y-4">
           {data.bookings.map((b) => (
-            <div key={b.id} className="rounded-3xl border border-[#e7e5e0] bg-white p-4 sm:p-5">
+            <div key={b.id} className="rounded-3xl border border-[#e5e0d3] bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm font-bold text-[#141414]">
                       {b.bookingCode}
                     </span>
-                    <span className="rounded-full bg-[#faf9f6] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-stone-700">
+                    <span className="rounded-full bg-[#faf7ee] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-stone-700">
                       {b.status.replace("_", " ")}
                     </span>
                     <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-medium text-stone-600">
@@ -816,7 +816,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         href={b.customer.licenseImagePath}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-[#0f4c3a] hover:underline"
+                        className="font-semibold text-[#147d73] hover:underline"
                       >
                         DL Photo
                       </a>
@@ -826,7 +826,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         href={b.customer.govtIdImagePath}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-[#0f4c3a] hover:underline"
+                        className="font-semibold text-[#147d73] hover:underline"
                       >
                         {b.customer.govtIdType}
                       </a>
@@ -863,7 +863,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     <button
                       type="button"
                       onClick={() => handleBookingAction(b.id, "approve")}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#0f4c3a] px-3.5 py-2 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#147d73] px-3.5 py-2 text-xs font-semibold text-white"
                     >
                       <Check className="h-3.5 w-3.5" /> Approve Booking
                     </button>
@@ -887,7 +887,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           "Trip started & GPS activated."
                         )
                       }
-                      className="rounded-xl bg-[#0f4c3a] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0a382b]"
+                      className="rounded-xl bg-[#147d73] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0e6159]"
                     >
                       Approve Trip Start
                     </button>
@@ -941,7 +941,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         setAdjDmg(String(b.damageCharge));
                       }
                     }}
-                    className="rounded-xl border border-[#e7e5e0] px-3 py-2 text-xs font-semibold text-stone-700"
+                    className="rounded-xl border border-[#e5e0d3] px-3 py-2 text-xs font-semibold text-stone-700"
                   >
                     Adjust Charges
                   </button>
@@ -954,29 +954,29 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       setInspectBookingId(inspectBookingId === b.id ? null : b.id);
                       setInspStage(b.status === "confirmed" ? "pickup" : "return");
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#e7e5e0] px-3 py-2 text-xs font-semibold"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#e5e0d3] px-3 py-2 text-xs font-semibold"
                   >
-                    <ClipboardCheck className="h-3.5 w-3.5 text-[#0f4c3a]" /> Inspection
+                    <ClipboardCheck className="h-3.5 w-3.5 text-[#147d73]" /> Inspection
                   </button>
                 )}
 
                 <Link
                   href={`/trips/${b.bookingCode}`}
-                  className="rounded-xl border border-[#e7e5e0] px-3 py-2 text-xs font-semibold text-stone-700"
+                  className="rounded-xl border border-[#e5e0d3] px-3 py-2 text-xs font-semibold text-stone-700"
                 >
                   Trip Pass
                 </Link>
               </div>
 
               {endVerifyId === b.id && (
-                <div className="mt-3 grid gap-3 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 text-xs sm:grid-cols-5">
+                <div className="mt-3 grid gap-3 rounded-2xl border border-[#e5e0d3] bg-[#faf7ee] p-4 text-xs sm:grid-cols-5">
                   <div>
                     <label className="font-semibold">End Odo (Start: {b.startOdometerKm})</label>
                     <input
                       type="number"
                       value={endOdo}
                       onChange={(e) => setEndOdo(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-2"
                     />
                   </div>
                   <div>
@@ -985,7 +985,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={startFuel}
                       onChange={(e) => setStartFuel(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-2"
                     />
                   </div>
                   <div>
@@ -994,7 +994,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={endFuel}
                       onChange={(e) => setEndFuel(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-2"
                     />
                   </div>
                   <div>
@@ -1004,13 +1004,13 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         type="number"
                         value={finesCharge}
                         onChange={(e) => setFinesCharge(e.target.value)}
-                        className="w-1/2 rounded-lg border border-[#e7e5e0] bg-white px-2 py-2"
+                        className="w-1/2 rounded-lg border border-[#e5e0d3] bg-white px-2 py-2"
                       />
                       <input
                         type="number"
                         value={damageCharge}
                         onChange={(e) => setDamageCharge(e.target.value)}
-                        className="w-1/2 rounded-lg border border-[#e7e5e0] bg-white px-2 py-2"
+                        className="w-1/2 rounded-lg border border-[#e5e0d3] bg-white px-2 py-2"
                       />
                     </div>
                   </div>
@@ -1031,7 +1031,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           "Trip completed & charges billed!"
                         )
                       }
-                      className="w-full rounded-xl bg-[#0f4c3a] px-4 py-2 font-semibold text-white"
+                      className="w-full rounded-xl bg-[#147d73] px-4 py-2 font-semibold text-white"
                     >
                       Complete &amp; Bill
                     </button>
@@ -1040,14 +1040,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
               )}
 
               {adjustId === b.id && (
-                <div className="mt-3 grid gap-2 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-4 text-xs sm:grid-cols-6">
+                <div className="mt-3 grid gap-2 rounded-2xl border border-[#e5e0d3] bg-[#faf7ee] p-4 text-xs sm:grid-cols-6">
                   <label>
                     Extra KM ₹
                     <input
                       type="number"
                       value={adjKm}
                       onChange={(e) => setAdjKm(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1.5"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1.5"
                     />
                   </label>
                   <label>
@@ -1056,7 +1056,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={adjLate}
                       onChange={(e) => setAdjLate(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1.5"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1.5"
                     />
                   </label>
                   <label>
@@ -1065,7 +1065,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={adjFuel}
                       onChange={(e) => setAdjFuel(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1.5"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1.5"
                     />
                   </label>
                   <label>
@@ -1074,7 +1074,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={adjFines}
                       onChange={(e) => setAdjFines(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1.5"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1.5"
                     />
                   </label>
                   <label>
@@ -1083,7 +1083,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={adjDmg}
                       onChange={(e) => setAdjDmg(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1.5"
+                      className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1.5"
                     />
                   </label>
                   <div className="flex items-end">
@@ -1103,7 +1103,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           "Extra charges & commission updated."
                         )
                       }
-                      className="w-full rounded-lg bg-[#0f4c3a] py-2 font-semibold text-white"
+                      className="w-full rounded-lg bg-[#147d73] py-2 font-semibold text-white"
                     >
                       Save
                     </button>
@@ -1114,12 +1114,12 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
               {inspectBookingId === b.id && (
                 <form
                   onSubmit={handleSaveInspection}
-                  className="mt-3 grid gap-3 rounded-2xl border border-[#0f4c3a]/30 bg-[#0f4c3a]/5 p-4 text-xs sm:grid-cols-4"
+                  className="mt-3 grid gap-3 rounded-2xl border border-[#147d73]/30 bg-[#147d73]/5 p-4 text-xs sm:grid-cols-4"
                 >
                   <select
                     value={inspStage}
                     onChange={(e) => setInspStage(e.target.value as "pickup" | "return")}
-                    className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                    className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-2"
                   >
                     <option value="pickup">Pickup</option>
                     <option value="return">Return</option>
@@ -1129,7 +1129,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     value={inspOdo}
                     onChange={(e) => setInspOdo(e.target.value)}
                     placeholder="Odometer km"
-                    className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                    className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-2"
                     required
                   />
                   <input
@@ -1137,12 +1137,12 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     value={inspFuel}
                     onChange={(e) => setInspFuel(e.target.value)}
                     placeholder="Fuel %"
-                    className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-2"
+                    className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-2"
                     required
                   />
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#0f4c3a] px-4 py-2 font-semibold text-white"
+                    className="rounded-lg bg-[#147d73] px-4 py-2 font-semibold text-white"
                   >
                     Save Log
                   </button>
@@ -1161,17 +1161,17 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             return (
               <div
                 key={u.id}
-                className="rounded-2xl border border-[#e7e5e0] bg-white p-4 text-xs"
+                className="rounded-2xl border border-[#e5e0d3] bg-white p-4 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Users className="h-4 w-4 text-[#0f4c3a]" />
+                      <Users className="h-4 w-4 text-[#147d73]" />
                       <span className="text-sm font-semibold text-[#141414]">{u.fullName}</span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           u.kycStatus === "verified"
-                            ? "bg-emerald-100 text-[#0f4c3a]"
+                            ? "bg-emerald-100 text-[#147d73]"
                             : u.kycStatus === "rejected"
                               ? "bg-rose-100 text-rose-800"
                               : "bg-amber-100 text-amber-900"
@@ -1195,7 +1195,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={u.licenseImagePath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-[#0f4c3a] hover:underline"
+                          className="font-semibold text-[#147d73] hover:underline"
                         >
                           DL Photo
                         </a>
@@ -1205,7 +1205,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={u.govtIdImagePath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-[#0f4c3a] hover:underline"
+                          className="font-semibold text-[#147d73] hover:underline"
                         >
                           {u.govtIdType}
                         </a>
@@ -1219,7 +1219,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       onClick={() =>
                         setExpandedUserId(expandedUserId === u.id ? null : u.id)
                       }
-                      className="rounded-xl border border-[#e7e5e0] px-3 py-1.5 font-semibold"
+                      className="rounded-xl border border-[#e5e0d3] px-3 py-1.5 font-semibold"
                     >
                       History ({uBookings.length})
                     </button>
@@ -1232,7 +1232,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                             `${u.fullName} KYC verified.`
                           )
                         }
-                        className="rounded-xl bg-[#0f4c3a] px-3 py-1.5 font-semibold text-white"
+                        className="rounded-xl bg-[#147d73] px-3 py-1.5 font-semibold text-white"
                       >
                         Verify
                       </button>
@@ -1268,14 +1268,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 </div>
 
                 {expandedUserId === u.id && (
-                  <div className="mt-3 space-y-1.5 border-t border-[#e7e5e0] pt-3">
+                  <div className="mt-3 space-y-1.5 border-t border-[#e5e0d3] pt-3">
                     {uBookings.length === 0 ? (
                       <div className="text-stone-500">No bookings yet.</div>
                     ) : (
                       uBookings.map((ub) => (
                         <div
                           key={ub.id}
-                          className="flex items-center justify-between rounded-xl bg-[#faf9f6] px-3 py-2"
+                          className="flex items-center justify-between rounded-xl bg-[#faf7ee] px-3 py-2"
                         >
                           <span>
                             <strong className="font-mono">{ub.bookingCode}</strong> •{" "}
@@ -1308,19 +1308,19 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             return (
               <div
                 key={vn.id}
-                className="rounded-2xl border border-[#e7e5e0] bg-white p-4 text-xs"
+                className="rounded-2xl border border-[#e5e0d3] bg-white p-4 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Store className="h-4 w-4 text-[#0f4c3a]" />
+                      <Store className="h-4 w-4 text-[#147d73]" />
                       <span className="text-sm font-semibold text-[#141414]">
                         {vn.businessName}
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           vn.kycStatus === "verified"
-                            ? "bg-emerald-100 text-[#0f4c3a]"
+                            ? "bg-emerald-100 text-[#147d73]"
                             : vn.kycStatus === "rejected"
                               ? "bg-rose-100 text-rose-800"
                               : "bg-amber-100 text-amber-900"
@@ -1339,7 +1339,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={vn.idProofPath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-[#0f4c3a] hover:underline"
+                          className="font-semibold text-[#147d73] hover:underline"
                         >
                           ID Proof
                         </a>
@@ -1349,7 +1349,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={vn.addressProofPath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-[#0f4c3a] hover:underline"
+                          className="font-semibold text-[#147d73] hover:underline"
                         >
                           Address Proof
                         </a>
@@ -1358,7 +1358,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-1.5 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-2.5 py-1">
+                    <label className="flex items-center gap-1.5 rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-2.5 py-1">
                       <span>Comm %:</span>
                       <input
                         type="number"
@@ -1389,7 +1389,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           `Pricing permission ${!vn.canManagePricing ? "enabled" : "locked"} for ${vn.businessName}.`
                         )
                       }
-                      className="rounded-xl border border-[#e7e5e0] px-2.5 py-1.5 font-semibold"
+                      className="rounded-xl border border-[#e5e0d3] px-2.5 py-1.5 font-semibold"
                     >
                       Pricing: {vn.canManagePricing ? "Allowed" : "Locked"}
                     </button>
@@ -1399,7 +1399,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       onClick={() =>
                         setExpandedVendorId(expandedVendorId === vn.id ? null : vn.id)
                       }
-                      className="rounded-xl border border-[#e7e5e0] px-2.5 py-1.5 font-semibold"
+                      className="rounded-xl border border-[#e5e0d3] px-2.5 py-1.5 font-semibold"
                     >
                       Fleet ({vCars.length})
                     </button>
@@ -1413,7 +1413,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                             `${vn.businessName} approved!`
                           )
                         }
-                        className="rounded-xl bg-[#0f4c3a] px-3 py-1.5 font-semibold text-white"
+                        className="rounded-xl bg-[#147d73] px-3 py-1.5 font-semibold text-white"
                       >
                         Approve
                       </button>
@@ -1437,11 +1437,11 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 </div>
 
                 {expandedVendorId === vn.id && (
-                  <div className="mt-3 rounded-2xl bg-[#faf9f6] p-3">
+                  <div className="mt-3 rounded-2xl bg-[#faf7ee] p-3">
                     <div className="flex flex-wrap gap-4 font-semibold text-[#141414]">
                       <span>Cars: {vCars.length}</span>
                       <span>Bookings: {vBookings.length}</span>
-                      <span className="text-[#0f4c3a]">
+                      <span className="text-[#147d73]">
                         Completed Payable: {formatInr(vPayable)}
                       </span>
                     </div>
@@ -1449,7 +1449,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       {vCars.map((vc) => (
                         <span
                           key={vc.id}
-                          className="rounded-full border border-[#e7e5e0] bg-white px-2.5 py-1"
+                          className="rounded-full border border-[#e5e0d3] bg-white px-2.5 py-1"
                         >
                           {vc.makeModel} ({vc.licensePlate})
                         </span>
@@ -1470,7 +1470,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             <button
               type="button"
               onClick={() => setShowAddCar((s) => !s)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f4c3a] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#147d73] px-4 py-2 text-xs font-semibold text-white"
             >
               <PlusCircle className="h-3.5 w-3.5" />
               {showAddCar ? "Close Form" : "Admin Add Fallback Car"}
@@ -1478,7 +1478,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
           </div>
 
           {showAddCar && (
-            <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 text-xs">
+            <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5 text-xs">
               <h3 className="text-sm font-semibold text-[#141414]">Add Car Directly (Auto-Approved)</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <input
@@ -1486,26 +1486,26 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   value={newCarModel}
                   onChange={(e) => setNewCarModel(e.target.value)}
                   placeholder="Model (e.g. Tata Safari)"
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 />
                 <input
                   type="text"
                   value={newCarPlate}
                   onChange={(e) => setNewCarPlate(e.target.value)}
                   placeholder="Plate (KA-03-XX-1111)"
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 font-mono uppercase"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 font-mono uppercase"
                 />
                 <input
                   type="number"
                   value={newCarDaily}
                   onChange={(e) => setNewCarDaily(e.target.value)}
                   placeholder="Daily Rate ₹"
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 />
                 <select
                   value={newCarCat}
                   onChange={(e) => setNewCarCat(e.target.value as VehicleCategory)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 >
                   {data.masterData.categories.map((c) => (
                     <option key={c} value={c}>
@@ -1516,7 +1516,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 <select
                   value={newCarFuel}
                   onChange={(e) => setNewCarFuel(e.target.value as Vehicle["fuelType"])}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 >
                   {data.masterData.fuelTypes.map((f) => (
                     <option key={f} value={f}>
@@ -1527,7 +1527,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 <select
                   value={newCarVendorId}
                   onChange={(e) => setNewCarVendorId(e.target.value)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 >
                   {data.vendors.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -1557,7 +1557,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   setNewCarModel("");
                   setNewCarPlate("");
                 }}
-                className="mt-3 rounded-xl bg-[#0f4c3a] px-4 py-2 font-semibold text-white"
+                className="mt-3 rounded-xl bg-[#147d73] px-4 py-2 font-semibold text-white"
               >
                 Add Car Live
               </button>
@@ -1571,7 +1571,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             return (
               <div
                 key={v.id}
-                className="rounded-2xl border border-[#e7e5e0] bg-white p-4 text-xs"
+                className="rounded-2xl border border-[#e5e0d3] bg-white p-4 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -1581,7 +1581,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
                           v.approvalStatus === "approved"
-                            ? "bg-emerald-100 text-[#0f4c3a]"
+                            ? "bg-emerald-100 text-[#147d73]"
                             : v.approvalStatus === "rejected"
                               ? "bg-rose-100 text-rose-800"
                               : "bg-amber-100 text-amber-900"
@@ -1594,7 +1594,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           onActiveTrip
                             ? "bg-[#141414] text-white"
                             : v.status === "active"
-                              ? "bg-[#0f4c3a]/12 text-[#0f4c3a]"
+                              ? "bg-[#147d73]/12 text-[#147d73]"
                               : "bg-amber-100 text-amber-900"
                         }`}
                       >
@@ -1610,7 +1610,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={v.rcBookPath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 font-semibold text-[#0f4c3a] hover:underline"
+                          className="inline-flex items-center gap-0.5 font-semibold text-[#147d73] hover:underline"
                         >
                           <FileCheck2 className="h-3 w-3" /> RC
                         </a>
@@ -1620,7 +1620,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={v.insurancePath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-[#0f4c3a] hover:underline"
+                          className="font-semibold text-[#147d73] hover:underline"
                         >
                           Insurance
                         </a>
@@ -1630,7 +1630,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           href={v.pucPath}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-[#0f4c3a] hover:underline"
+                          className="font-semibold text-[#147d73] hover:underline"
                         >
                           PUC
                         </a>
@@ -1648,7 +1648,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                             `${v.makeModel} approved & live!`
                           )
                         }
-                        className="rounded-xl bg-[#0f4c3a] px-3 py-1.5 font-semibold text-white"
+                        className="rounded-xl bg-[#147d73] px-3 py-1.5 font-semibold text-white"
                       >
                         Approve Live
                       </button>
@@ -1678,7 +1678,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           setEditCarDeposit(String(v.securityDeposit));
                         }
                       }}
-                      className="rounded-xl border border-[#e7e5e0] p-1.5"
+                      className="rounded-xl border border-[#e5e0d3] p-1.5"
                       title="Edit rates"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
@@ -1690,7 +1690,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           status: v.status === "active" ? "maintenance" : "active",
                         })
                       }
-                      className="rounded-xl border border-[#e7e5e0] px-2.5 py-1.5 font-semibold"
+                      className="rounded-xl border border-[#e5e0d3] px-2.5 py-1.5 font-semibold"
                     >
                       {v.status === "active" ? "Maintenance" : "Activate"}
                     </button>
@@ -1708,14 +1708,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 </div>
 
                 {editCarId === v.id && (
-                  <div className="mt-3 grid gap-2 rounded-xl bg-[#faf9f6] p-3 sm:grid-cols-4">
+                  <div className="mt-3 grid gap-2 rounded-xl bg-[#faf7ee] p-3 sm:grid-cols-4">
                     <label>
                       Daily ₹
                       <input
                         type="number"
                         value={editCarDaily}
                         onChange={(e) => setEditCarDaily(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                        className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1"
                       />
                     </label>
                     <label>
@@ -1724,7 +1724,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         type="number"
                         value={editCarHourly}
                         onChange={(e) => setEditCarHourly(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                        className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1"
                       />
                     </label>
                     <label>
@@ -1733,7 +1733,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                         type="number"
                         value={editCarDeposit}
                         onChange={(e) => setEditCarDeposit(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-[#e7e5e0] bg-white px-2 py-1"
+                        className="mt-1 w-full rounded-lg border border-[#e5e0d3] bg-white px-2 py-1"
                       />
                     </label>
                     <div className="flex items-end">
@@ -1753,7 +1753,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                             "Vehicle rates updated."
                           )
                         }
-                        className="w-full rounded-lg bg-[#0f4c3a] py-1.5 font-semibold text-white"
+                        className="w-full rounded-lg bg-[#147d73] py-1.5 font-semibold text-white"
                       >
                         Save
                       </button>
@@ -1787,16 +1787,16 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
           />
 
           {activeTrailBooking && (
-            <div className="rounded-3xl border border-[#e7e5e0] bg-white p-4">
+            <div className="rounded-3xl border border-[#e5e0d3] bg-white p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[#141414]">
-                  <Navigation className="h-4 w-4 text-[#0f4c3a]" />
+                  <Navigation className="h-4 w-4 text-[#147d73]" />
                   Inspect Trip GPS Route Breadcrumbs
                 </span>
                 <select
                   value={activeTrailBooking.id}
                   onChange={(e) => setSelectedTrailId(e.target.value)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-1.5 font-mono"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-1.5 font-mono"
                 >
                   {trailBookings.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -1818,9 +1818,9 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
       {tab === "settlements" && data && (
         <div className="mt-4 space-y-6">
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 lg:col-span-4">
+            <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5 lg:col-span-4">
               <div className="flex items-center gap-2">
-                <Settings className="h-4 w-4 text-[#0f4c3a]" />
+                <Settings className="h-4 w-4 text-[#147d73]" />
                 <h2 className="text-base font-semibold text-[#141414]">
                   Global Charges &amp; Policies
                 </h2>
@@ -1832,7 +1832,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     type="number"
                     value={setComm}
                     onChange={(e) => setSetComm(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                    className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   />
                 </label>
                 <label className="block font-semibold text-stone-700">
@@ -1841,7 +1841,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     type="number"
                     value={setExtraKm}
                     onChange={(e) => setSetExtraKm(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                    className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   />
                 </label>
                 <label className="block font-semibold text-stone-700">
@@ -1850,7 +1850,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     type="number"
                     value={setLateFee}
                     onChange={(e) => setSetLateFee(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                    className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   />
                 </label>
                 <label className="block font-semibold text-stone-700">
@@ -1859,7 +1859,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     type="number"
                     value={setDelivFee}
                     onChange={(e) => setSetDelivFee(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                    className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   />
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -1869,7 +1869,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={setFuelRate}
                       onChange={(e) => setSetFuelRate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                      className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                     />
                   </label>
                   <label className="block font-semibold text-stone-700">
@@ -1878,17 +1878,17 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       type="number"
                       value={setDmgMin}
                       onChange={(e) => setSetDmgMin(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                      className="mt-1 w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                     />
                   </label>
                 </div>
-                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5 font-semibold text-stone-700">
+                <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2.5 font-semibold text-stone-700">
                   <span>Allow COD Deposit Mode</span>
                   <input
                     type="checkbox"
                     checked={setCodEnabled}
                     onChange={(e) => setSetCodEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-[#0f4c3a]"
+                    className="h-4 w-4 accent-[#147d73]"
                   />
                 </label>
                 <button
@@ -1910,7 +1910,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                       "Platform pricing & COD policy saved."
                     )
                   }
-                  className="w-full rounded-xl bg-[#0f4c3a] py-2.5 font-semibold text-white"
+                  className="w-full rounded-xl bg-[#147d73] py-2.5 font-semibold text-white"
                 >
                   Save Global Rules
                 </button>
@@ -1919,7 +1919,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
 
             <div className="space-y-6 lg:col-span-8">
               {/* Vendor Settlements */}
-              <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+              <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5">
                 <h2 className="text-base font-semibold text-[#141414]">
                   Vendor Settlement Payout Queue
                 </h2>
@@ -1929,7 +1929,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     .map((b) => (
                       <div
                         key={b.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#faf9f6] p-3.5"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#faf7ee] p-3.5"
                       >
                         <div>
                           <div className="font-mono font-bold text-[#141414]">
@@ -1937,13 +1937,13 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                           </div>
                           <div className="text-stone-500">
                             Admin: {formatInr(b.adminCommissionAmount)} • Payable:{" "}
-                            <strong className="text-[#0f4c3a]">
+                            <strong className="text-[#147d73]">
                               {formatInr(b.vendorPayableAmount)}
                             </strong>
                           </div>
                         </div>
                         {b.settlementStatus === "settled" ? (
-                          <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-[#0f4c3a]">
+                          <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-[#147d73]">
                             Settled ✓
                           </span>
                         ) : (
@@ -1955,7 +1955,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                                 `Payout released for ${b.bookingCode}.`
                               )
                             }
-                            className="rounded-xl bg-[#0f4c3a] px-3.5 py-1.5 font-semibold text-white"
+                            className="rounded-xl bg-[#147d73] px-3.5 py-1.5 font-semibold text-white"
                           >
                             Release Settlement
                           </button>
@@ -1967,7 +1967,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
 
               {/* GST & Refund Summary */}
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 text-xs">
+                <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5 text-xs">
                   <h3 className="text-sm font-semibold text-[#141414]">GST &amp; Tax Summary (5%)</h3>
                   <div className="mt-3 space-y-1.5 text-stone-600">
                     <div className="flex justify-between">
@@ -1978,14 +1978,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     </div>
                     <div className="flex justify-between">
                       <span>GST Collected (5%)</span>
-                      <span className="font-mono font-bold text-[#0f4c3a]">
+                      <span className="font-mono font-bold text-[#147d73]">
                         {formatInr(totalGstCollected)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5 text-xs">
+                <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5 text-xs">
                   <h3 className="text-sm font-semibold text-[#141414]">Refunds Log</h3>
                   <div className="mt-3 space-y-1.5">
                     {data.bookings.filter((b) => b.paymentStatus === "refunded").length === 0 ? (
@@ -2013,9 +2013,9 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
       {/* TAB 7: Master Data & Reports */}
       {tab === "master" && data && (
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[#0f4c3a]" />
+              <Database className="h-4 w-4 text-[#147d73]" />
               <h2 className="text-base font-semibold text-[#141414]">Master Data</h2>
             </div>
             <div className="mt-4 flex gap-2 text-xs">
@@ -2026,7 +2026,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     e.target.value as "city" | "brand" | "model" | "category" | "fuel"
                   )
                 }
-                className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
               >
                 <option value="city">City</option>
                 <option value="brand">Brand</option>
@@ -2039,7 +2039,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={masterVal}
                 onChange={(e) => setMasterVal(e.target.value)}
                 placeholder="New value..."
-                className="flex-1 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                className="flex-1 rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
               />
               <button
                 type="button"
@@ -2051,7 +2051,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   );
                   setMasterVal("");
                 }}
-                className="rounded-xl bg-[#0f4c3a] px-4 py-2 font-semibold text-white"
+                className="rounded-xl bg-[#147d73] px-4 py-2 font-semibold text-white"
               >
                 Add
               </button>
@@ -2073,7 +2073,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                     {grp.items.map((val) => (
                       <span
                         key={val}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] px-2.5 py-1 font-medium"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#faf7ee] px-2.5 py-1 font-medium"
                       >
                         {val}
                         <button
@@ -2097,7 +2097,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5">
             <h2 className="text-base font-semibold text-[#141414]">
               Revenue, GST &amp; Settlement Exports
             </h2>
@@ -2116,7 +2116,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
               <button
                 type="button"
                 onClick={() => downloadCsvReport("gst")}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#0f4c3a] bg-[#0f4c3a]/8 px-4 py-2.5 text-xs font-semibold text-[#0f4c3a]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#147d73] bg-[#147d73]/8 px-4 py-2.5 text-xs font-semibold text-[#147d73]"
               >
                 <Download className="h-4 w-4" />
                 GST &amp; Tax Report CSV
@@ -2131,10 +2131,10 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           <form
             onSubmit={handleCreateManualBooking}
-            className="rounded-3xl border border-[#e7e5e0] bg-white p-5"
+            className="rounded-3xl border border-[#e5e0d3] bg-white p-5"
           >
             <div className="flex items-center gap-2">
-              <PlusCircle className="h-4 w-4 text-[#0f4c3a]" />
+              <PlusCircle className="h-4 w-4 text-[#147d73]" />
               <h2 className="text-base font-semibold text-[#141414]">
                 Log Walk-in / WhatsApp Booking
               </h2>
@@ -2143,7 +2143,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
               <select
                 value={manVehicleId}
                 onChange={(e) => setManVehicleId(e.target.value)}
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2.5"
               >
                 {data.vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -2156,14 +2156,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   type="datetime-local"
                   value={manPickup}
                   onChange={(e) => setManPickup(e.target.value)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   required
                 />
                 <input
                   type="datetime-local"
                   value={manReturn}
                   onChange={(e) => setManReturn(e.target.value)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   required
                 />
               </div>
@@ -2172,7 +2172,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={manName}
                 onChange={(e) => setManName(e.target.value)}
                 placeholder="Customer Name"
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 required
               />
               <input
@@ -2180,7 +2180,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={manPhone}
                 onChange={(e) => setManPhone(e.target.value)}
                 placeholder="Mobile Number"
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                 required
               />
               <input
@@ -2188,27 +2188,27 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={manDl}
                 onChange={(e) => setManDl(e.target.value)}
                 placeholder="DL Number"
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 font-mono"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2 font-mono"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-[#0f4c3a] px-4 py-2.5 font-semibold text-white"
+                className="rounded-xl bg-[#147d73] px-4 py-2.5 font-semibold text-white"
               >
                 Confirm &amp; Block Calendar
               </button>
             </div>
           </form>
 
-          <div className="rounded-3xl border border-[#e7e5e0] bg-white p-5">
+          <div className="rounded-3xl border border-[#e5e0d3] bg-white p-5">
             <form onSubmit={handleCreateBlock} className="space-y-3 text-xs">
               <div className="flex items-center gap-2">
-                <Wrench className="h-4 w-4 text-[#0f4c3a]" />
+                <Wrench className="h-4 w-4 text-[#147d73]" />
                 <h2 className="text-base font-semibold text-[#141414]">Maintenance Blocker</h2>
               </div>
               <select
                 value={blkVehicleId}
                 onChange={(e) => setBlkVehicleId(e.target.value)}
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2.5"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2.5"
               >
                 {data.vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -2221,14 +2221,14 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                   type="datetime-local"
                   value={blkStart}
                   onChange={(e) => setBlkStart(e.target.value)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   required
                 />
                 <input
                   type="datetime-local"
                   value={blkEnd}
                   onChange={(e) => setBlkEnd(e.target.value)}
-                  className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                  className="rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
                   required
                 />
               </div>
@@ -2237,7 +2237,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 onChange={(e) =>
                   setBlkReason(e.target.value as "maintenance" | "cleaning" | "owner_use")
                 }
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
               >
                 <option value="maintenance">Scheduled Servicing</option>
                 <option value="cleaning">Deep Detailing</option>
@@ -2248,7 +2248,7 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
                 value={blkNotes}
                 onChange={(e) => setBlkNotes(e.target.value)}
                 placeholder="Notes"
-                className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2"
+                className="w-full rounded-xl border border-[#e5e0d3] bg-[#faf7ee] px-3 py-2"
               />
               <button
                 type="submit"
@@ -2258,13 +2258,13 @@ export function AdminPortalClient({ initialAuthed }: { initialAuthed: boolean })
               </button>
             </form>
 
-            <div className="mt-4 space-y-2 border-t border-[#e7e5e0] pt-3 text-xs">
+            <div className="mt-4 space-y-2 border-t border-[#e5e0d3] pt-3 text-xs">
               {data.blockedSlots.map((blk) => {
                 const veh = data.vehicles.find((v) => v.id === blk.vehicleId);
                 return (
                   <div
                     key={blk.id}
-                    className="flex items-center justify-between rounded-xl bg-[#faf9f6] p-2.5"
+                    className="flex items-center justify-between rounded-xl bg-[#faf7ee] p-2.5"
                   >
                     <span>
                       <strong>{veh?.makeModel}</strong> ({blk.reason})

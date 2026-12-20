@@ -31,7 +31,7 @@ export function LiveGpsMap({
   const polyPoints = trailPoints.map((p) => `${p.x},${p.y}`).join(" ");
 
   return (
-    <div className="rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-3.5 sm:p-4">
+    <div className="rounded-2xl border border-[#e5e0d3] bg-[#faf7ee] p-3.5 sm:p-4">
       <div className="mb-2.5 flex items-center justify-between text-xs">
         <span className="font-semibold text-[#141414]">{title}</span>
         <span className="font-mono text-[10px] text-stone-500">
@@ -39,14 +39,14 @@ export function LiveGpsMap({
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#e7e5e0] bg-[#f4f2ee]">
+      <div className="overflow-hidden rounded-xl border border-[#e5e0d3] bg-[#f3efe3]">
         <svg viewBox="0 0 600 260" className="h-44 w-full sm:h-52">
           {/* Subtle city grid */}
           {[60, 120, 180, 240, 300, 360, 420, 480, 540].map((x) => (
-            <line key={x} x1={x} y1={0} x2={x} y2={260} stroke="#e7e5e0" strokeWidth="1" />
+            <line key={x} x1={x} y1={0} x2={x} y2={260} stroke="#e5e0d3" strokeWidth="1" />
           ))}
           {[50, 100, 150, 200].map((y) => (
-            <line key={y} x1={0} y1={y} x2={600} y2={y} stroke="#e7e5e0" strokeWidth="1" />
+            <line key={y} x1={0} y1={y} x2={600} y2={y} stroke="#e5e0d3" strokeWidth="1" />
           ))}
 
           {/* Arterial corridors */}
@@ -69,7 +69,7 @@ export function LiveGpsMap({
             <polyline
               points={polyPoints}
               fill="none"
-              stroke="#0f4c3a"
+              stroke="#147d73"
               strokeWidth="3"
               strokeDasharray="6 4"
             />
@@ -81,7 +81,7 @@ export function LiveGpsMap({
                 cx={pt.x}
                 cy={pt.y}
                 r={idx === trailPoints.length - 1 ? 7 : 5}
-                fill={idx === trailPoints.length - 1 ? "#0f4c3a" : "#141414"}
+                fill={idx === trailPoints.length - 1 ? "#147d73" : "#141414"}
                 stroke="#ffffff"
                 strokeWidth="2"
               />
@@ -100,7 +100,7 @@ export function LiveGpsMap({
                   cx={x}
                   cy={y}
                   r={pin.active ? 7 : 5}
-                  fill={pin.active ? "#0f4c3a" : "#57534e"}
+                  fill={pin.active ? "#147d73" : "#57534e"}
                   stroke="#ffffff"
                   strokeWidth="2"
                 />
@@ -118,7 +118,7 @@ export function LiveGpsMap({
           {trail.map((pt, idx) => (
             <span
               key={idx}
-              className="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1 font-mono text-[10px] text-stone-700"
+              className="rounded-lg border border-[#e5e0d3] bg-white px-2.5 py-1 font-mono text-[10px] text-stone-700"
             >
               {pt.label} • {pt.speedKmh} km/h ({pt.lat.toFixed(3)}, {pt.lng.toFixed(3)})
             </span>

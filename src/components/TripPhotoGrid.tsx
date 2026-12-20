@@ -17,7 +17,7 @@ export function TripPhotoGrid({
   ];
 
   return (
-    <div className="mt-3 rounded-2xl border border-[#e7e5e0] bg-[#faf9f6] p-3">
+    <div className="mt-3 rounded-2xl border border-[#e5e0d3] bg-[#faf7ee] p-3">
       <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[#141414]">
         <span>{title}</span>
         {photos.uploadedAt && (
@@ -38,12 +38,12 @@ export function TripPhotoGrid({
             href={item.src}
             target="_blank"
             rel="noopener noreferrer"
-            className="group overflow-hidden rounded-xl border border-[#e7e5e0] bg-white"
+            className="group overflow-hidden rounded-xl border border-[#e5e0d3] bg-white"
           >
             <img
               src={item.src}
               alt={item.label}
-              className="aspect-[16/10] w-full bg-[#f4f2ee] object-cover transition-transform group-hover:scale-105"
+              className="aspect-[16/10] w-full bg-[#f3efe3] object-cover transition-transform group-hover:scale-105"
             />
             <div className="px-2 py-1 text-center text-[10px] font-medium text-stone-700">
               {item.label}
