@@ -368,7 +368,7 @@ function seedIfEmpty(db: DatabaseSync) {
       "vnd-1",
       "OWNCARS Flagship Garage",
       "Vikram Shetty",
-      "+91 98450 12345",
+      "+91 89822 51166",
       "vendor@owncars.in",
       "Bengaluru",
       "/demo-kyc-dl.svg",
