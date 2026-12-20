@@ -384,7 +384,7 @@ function seedIfEmpty(db: DatabaseSync) {
     );
     insVendor.run(
       "vnd-2",
-      "Apex Wheels Indiranagar",
+      "Apex Wheels Partner Garage",
       "Nikhil Gowda",
       "+91 98860 55412",
       "apex@owncars.in",
@@ -1009,7 +1009,7 @@ function seedIfEmpty(db: DatabaseSync) {
     addDaysIso(now, 2, 10),
     addDaysIso(now, 4, 10),
     "delivery",
-    "12th Main Rd, Koramangala 4th Block, Bengaluru",
+    "Customer Delivery Address",
     "daily",
     "standard_250",
     "zero_deductible",
